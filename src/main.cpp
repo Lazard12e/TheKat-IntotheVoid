@@ -1,3 +1,5 @@
+
+
 #include "include/SDL2/SDL_events.h"
 #include "include/SDL2/SDL_gamecontroller.h"
 #include "include/SDL2/SDL_mixer.h"
@@ -8,13 +10,9 @@
 #include "include/SDL2/SDL_ttf.h"
 #include "include/SDL2/SDL_video.h"
 #include "include/SDL2/SDL.h"
-#include <cstdlib>
-#include <iostream>
 
-#ifdef __WII__
-#include <fat.h>
-#include <wiikeyboard/keyboard.h>
-#endif
+#include <cstdlib>
+#include "time.h"
 
 
 #include "scenes/arcade/arcade.h"
@@ -22,11 +20,13 @@
 #include "assets/download/assets.h"
 #include "plugins/camera/camera.h"
 #include "plugins/betterInit/betterInit.hpp"
-#include "plugins/betterInput/betterInput.hpp"
+#include "plugins/betterInput/betterInput.h"
 #include "Global.h"
 #include "code/UI/UI.h"
 
 SCENES Global::CurrentScene = SCENES::MENU;
+SDL_Point Global::renderSize = {0, 0};
+bool Global::gamepad = false;
 
 void Camera::shake(float dt, float freq, float amp, float& dur) {
     position.x -= lastOffset.x;
@@ -47,6 +47,37 @@ void Camera::shake(float dt, float freq, float amp, float& dur) {
     }
 }
 
+void RenderParallaxLayer(
+    SDL_Renderer* render,
+    SDL_Texture* texture,
+    float& scrollX,
+    float camY,
+    float speedX,
+    float parallaxFactor,
+    float dt,
+    int screenW,
+    int screenH
+) {
+    int texW = 0, texH = 0;
+    SDL_QueryTexture(texture, nullptr, nullptr, &texW, &texH);
+    if (texW <= 0 || texH <= 0) return;
+
+    float tileW = texW * 2.0f;
+    float tileH = texH * 2.0f;
+
+    scrollX = fmodf(scrollX + speedX * dt, tileW);
+    if (scrollX < 0.0f) scrollX += tileW;
+
+    float scrollY = fmodf(camY / parallaxFactor, tileH);
+    if (scrollY < 0.0f) scrollY += tileH;
+
+    for (float y = -scrollY; y < screenH; y += tileH) {
+        for (float x = -scrollX; x < screenW; x += tileW) {
+            SDL_FRect dest = { x, y, tileW, tileH };
+            SDL_RenderCopyF(render, texture, nullptr, &dest);
+        }
+    }
+}
 
 
 int main(int argc, char **argv) {
@@ -58,8 +89,17 @@ int main(int argc, char **argv) {
 
     ArcadeScene arcadescn;
 
+    int winW = 1280;
+    int winH = 720;
+
+    #ifdef __vita__
+        winW = 960;
+        winH = 544;
+    #endif
+
+
     int result = BetterInit::loadSDLwithGamepad(
-        { "The Kat - Clangs Into the Void!", 1280, 720, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE, Assets::icon },
+        { "The Kat - Clangs Into the Void!", winW, winH, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE, Assets::icon },
         { -1, SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_ACCELERATED },
         pad, 
         window, 
@@ -69,6 +109,10 @@ int main(int argc, char **argv) {
     if (result != 0) {
         return result;
     }
+
+    #ifdef __vita__
+        SDL_RenderSetLogicalSize(render, 960, 544);
+    #endif
 
 
     if (TTF_Init() == -1) {
@@ -104,7 +148,8 @@ int main(int argc, char **argv) {
 
     double dt = 0.0;
     Uint32 last_time = SDL_GetTicks();
-    int desplX = 0;
+    float desplb1X = 0;
+    float desplb2X = 0;
 
     SCENES LastScene = SCENES::ARCADE;
 
@@ -120,11 +165,22 @@ int main(int argc, char **argv) {
 
         int w, h;
 
-        SDL_GetWindowSize(window, &w, &h);
+        BetterInput::update();
 
-        if (BetterInput::Keyboard::onJustPressed(event, SDL_SCANCODE_KP_ENTER) && BetterInput::Gamepad::onJustPressed(event, 0, SDL_CONTROLLER_BUTTON_START)) {
+
+        SDL_GetRendererOutputSize(render, &w, &h);
+
+        if (Global::renderSize.x != w) {
+            Global::renderSize.x = w;
+        }
+
+        if (Global::renderSize.y != h) {
+            Global::renderSize.y = h;
+        }
+
+        if (BetterInput::Keyboard::onJustPressed(event, SDL_SCANCODE_KP_ENTER) || BetterInput::Gamepad::onJustPressed(event, 0, SDL_CONTROLLER_BUTTON_START)) {
             Global::CurrentScene = SCENES::ARCADE;
-        } else if (BetterInput::Keyboard::onJustPressed(event, SDL_SCANCODE_ESCAPE) && BetterInput::Gamepad::onJustPressed(event, 0, SDL_CONTROLLER_BUTTON_BACK)) {
+        } else if (BetterInput::Keyboard::onJustPressed(event, SDL_SCANCODE_ESCAPE) || BetterInput::Gamepad::onJustPressed(event, 0, SDL_CONTROLLER_BUTTON_BACK)) {
             Global::CurrentScene = SCENES::MENU;
         }
 
@@ -132,7 +188,6 @@ int main(int argc, char **argv) {
             if (Global::CurrentScene == SCENES::ARCADE) {
                 arcadescn.generate();
             } else { 
-                UI::Preload(render);
                 CamSpeed = 120;
                 playPos = {0, (float)-h * 2};
             }
@@ -154,52 +209,18 @@ int main(int argc, char **argv) {
         SDL_RenderClear(render);
 
         if (Global::CurrentScene == SCENES::ARCADE) {
-            arcadescn.Update(dt, event, window, render, playPos, CamSpeed, cam.position);
+            arcadescn.Update(dt, event, window, render, playPos, CamSpeed, cam.position, moving);
         }
 
-        cam.position.x += (playPos.x - cam.position.x) * (dt * 5);
+        cam.position.x += ((playPos.x - 100) - cam.position.x) * (dt * 5);
         cam.position.y += ((playPos.y - 250.0f) - cam.position.y) * (dt * 5);
 
-        int texW = 0, texH = 0;
-        SDL_QueryTexture(Assets::Background, NULL, NULL, &texW, &texH);
+        float speedLayer1 = moving ? ((CamSpeed / 5.0f) + 80.0f) : 80.0f;
+        float speedLayer2 = moving ? ((CamSpeed / 4.0f) + 80.0f) : 160.0f;
 
-        if (!moving) {
-            desplX += (80) * dt;
-        } else {
-            desplX += (((CamSpeed / 5) + 80) ) * dt;
-            desplX += (((120.0 / 5) + 80) ) * dt;
-        }
-        int desplY = ((int)(cam.position.y / 5)) % (texH * 2);
+        RenderParallaxLayer(render, Assets::Background,  desplb1X, cam.position.y, speedLayer1, 5.0f, dt, w, h);
+        RenderParallaxLayer(render, Assets::BackgroundM, desplb2X, cam.position.y, speedLayer2, 4.0f, dt, w, h);
 
-        if (desplX < 0) desplX += texW * 2;
-        if (desplY < 0) desplY += texH * 2;
-
-        for (int y = -desplY; y < 1200; y += texH * 2) {
-            for (int x = -desplX; x < 1600; x += texW * 2) {
-                
-                SDL_Rect srcback = {
-                    0, 0,
-                    texW, texH
-                };
-
-                SDL_Rect destback = {
-                    x, y,
-                    texW * 2, texH * 2
-                };
-
-                SDL_Point center = {0, 0};
-
-                SDL_RenderCopyEx(
-                    render, 
-                    Assets::Background, 
-                    &srcback, 
-                    &destback, 
-                    0, 
-                    &center, 
-                    SDL_FLIP_NONE
-                );
-            }
-        }
 
         if (Global::CurrentScene == SCENES::ARCADE) {
             arcadescn.Render(dt, event, window, render, cam.position);
@@ -238,9 +259,6 @@ int main(int argc, char **argv) {
 
     UI::Clean();
 
-    TTF_CloseFont(Assets::UI::Fonts::eas_analog);
-    TTF_CloseFont(Assets::UI::Fonts::monogram_ext);
-    TTF_CloseFont(Assets::UI::Fonts::uniex_mono);
     TTF_Quit();
 
     Mix_CloseAudio();

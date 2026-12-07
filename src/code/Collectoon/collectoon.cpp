@@ -2,7 +2,7 @@
 #include "../../assets/download/assets.h"
 #include "../../include/SDL2/SDL_rect.h"
 #include "../../include/SDL2/SDL_render.h"
-#include "../../include/SDL2/SDL_video.h"
+#include "../../Global.h"
 #include <cmath>
 #include <cstdlib>
 
@@ -37,10 +37,7 @@ void Collectoon::Create(SDL_FPoint pos, FoodType ft, int cid) {
     id = cid;
 }
 
-void Collectoon::Regenerate(SDL_Window* window) {
-    int w = 0;
-
-    SDL_GetWindowSize(window, &w, NULL);
+void Collectoon::Regenerate() {
 
     Vel_Y = -250;
     timeleftdt = 0; 
@@ -49,10 +46,10 @@ void Collectoon::Regenerate(SDL_Window* window) {
 
     sprite = LoadTexture(CollectoonType::Food, (FoodType)(0 + (rand() % 13)));
     position.y = (-16 + (rand() % 32)) * 64;
-    position.x = w;
+    position.x = Global::renderSize.x;
 }
 
-void Collectoon::Update(float dt, SDL_Window *window, float WorldSpeed, bool isMoving) {
+void Collectoon::Update(float dt, float WorldSpeed, bool isMoving) {
     if (isMoving) {
         position.x -= WorldSpeed * dt;
     }
@@ -60,19 +57,20 @@ void Collectoon::Update(float dt, SDL_Window *window, float WorldSpeed, bool isM
 
     if (!Katched) {
         timeleftdt += dt;
-        position.y += cos((timeleftdt + id) * 12) * 0.5;
+        position.y += cos((timeleftdt + id) * 12.0f) * 0.5f;
     } else {
-        Vel_Y += 180 * dt;
-        opacity -= 150 * dt;
+        Vel_Y += 180.0f * dt;
+        opacity -= 150.0f * dt;
+        if (opacity <= 0.0f) opacity = 0.0f;
         position.y += Vel_Y * dt;
     }
 
-    if (position.x < -100) {
-        Regenerate(window);
+    if (position.x < -164.0f) {
+        Regenerate();
     }
 
-    if (opacity <= 0) {
-        Regenerate(window);
+    if (opacity <= 0.0f) {
+        Regenerate();
     }
 
     collide.x = position.x;
@@ -87,24 +85,16 @@ void Collectoon::Draw(SDL_Renderer *render, SDL_FPoint campoint) {
         32 * 2,
     };
 
-    SDL_Rect src = {
-        0, 0,
-        32, 32
-    };
-    
-    SDL_FPoint origin = {
-        0, 0
-    };
 
     SDL_SetTextureAlphaMod(sprite, opacity);
 
     SDL_RenderCopyExF(
         render, 
         sprite, 
-        &src,
+        NULL,
         &destin, 
         0, 
-        &origin, 
+        NULL,
         SDL_FLIP_NONE
     );
     

@@ -31,9 +31,9 @@ class Collectoon {
         SDL_Texture* LoadTexture(CollectoonType ct, FoodType ft);
 
         void Create(SDL_FPoint pos, FoodType ft, int cid);
-        void Update(float dt, SDL_Window *window, float WorldSpeed, bool isMoving);
+        void Update(float dt, float WorldSpeed, bool isMoving);
         void Draw(SDL_Renderer* render, SDL_FPoint campoint);
-        void Regenerate(SDL_Window* window);
+        void Regenerate();
 };
 
 #endif

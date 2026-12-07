@@ -15,7 +15,7 @@
 #include "../../plugins/particles/particle.h"
 
 enum class CurrentAnim {
-    Idle, Walk, Jump, Fall, Swim, Flying, BadFlying, SplashFloor, Damage
+    Idle, Walk, Jump, Fall, Swim, Damage
 };
 
 enum class TypeMapping {
@@ -24,6 +24,14 @@ enum class TypeMapping {
 
 enum class CurrentAction {
     Fisheated, Normal, Damage, Stoped, Critical, ASKE, Power
+};
+
+class KatchedSauces {
+    public:
+    bool tomato;
+    bool mayo;
+    bool guacamole;
+    bool kerozink;
 };
 
 class Player {
@@ -41,6 +49,8 @@ class Player {
         SDL_Texture* loadTexture(CurrentAnim anim);
 
     public:
+
+
 
         struct ArmorHand {
             static float rotation;
@@ -63,14 +73,16 @@ class Player {
         };
 
         ArmorHand armors;
+        static KatchedSauces sauces;
 
         static float Current_World_Speed;
         static float Apply_World_Speed;
 
         static float gravity;
         static bool fisheated;
-        float fishdur = 0;
+        float fishdur = 0.0f;
         static bool AskeMode;
+        float askedur = 0.0f;
 
         static SDL_FPoint position;
         PlatformType WhatPlatformIs;
@@ -82,8 +94,6 @@ class Player {
         static bool wasAttacked;
         static bool Dead;
         static bool inWater;
-        static bool flying;
-        static bool iCanFlyBTW;
         
         static bool isOnFloor;
         bool inTransporter = false;

@@ -6,11 +6,10 @@
 #include "../../include/SDL2/SDL_render.h"
 #include "../../include/SDL2/SDL_scancode.h"
 #include "../../include/SDL2/SDL_video.h"
-#include "../../plugins/betterInput/betterInput.hpp"
+#include "../../plugins/betterInput/betterInput.h"
 #include "../../assets/download/assets.h"
 #include "../../Global.h"
 #include "../UI/UI.h"
-#include "../../plugins/camera/camera.h"
 #include <cmath>
 
 SDL_Texture* Player::sprite = nullptr;
@@ -31,19 +30,21 @@ bool Player::AskeMode = false;
 float Player::points = 0.0f;
 float Player::multiplier = 1.0f;
 bool Player::fisheated = false;
-bool Player::flying = false;
-bool Player::iCanFlyBTW = false;
 float Player::lives = 100.0f;
 float Player::CooldownDamage = 5.0f;
 bool Player::wasAttacked = false;
 bool Player::Dead = false;
 CurrentAction Player::currentAction = CurrentAction::Normal;
 
+KatchedSauces Player::sauces = {
+    false, false, false, false
+};
+
 bool Player::InputMapping(SDL_Window* window, const SDL_Event &event, TypeMapping type) {
 
     SDL_Point mousepos;
     int w;
-    SDL_GetWindowSize(window, &w, NULL);
+    w = Global::renderSize.x;
 
     switch (type) {
         case TypeMapping::Jump: 
@@ -51,7 +52,7 @@ bool Player::InputMapping(SDL_Window* window, const SDL_Event &event, TypeMappin
 
             if (BetterInput::Gamepad::onJustPressed(event, 0, SDL_CONTROLLER_BUTTON_A)) return true;
 
-            if (BetterInput::Mouse::onJustPressedwithPosition(event, SDL_BUTTON_LEFT, mousepos) 
+            if (BetterInput::Mouse::onJustPressedwithPosition(event, SDL_BUTTON_LEFT, mousepos)
             && mousepos.x >= w / 2) return true;
 
         break;
@@ -61,7 +62,7 @@ bool Player::InputMapping(SDL_Window* window, const SDL_Event &event, TypeMappin
 
             if (BetterInput::Gamepad::onPressed(0, SDL_CONTROLLER_BUTTON_X)) return true;
 
-            if (BetterInput::Mouse::onPressedwithPosition(SDL_BUTTON_LEFT, mousepos) 
+            if (BetterInput::Mouse::onPressedwithPosition(SDL_BUTTON_LEFT, mousepos)
             && mousepos.x < w / 2) return true;
 
         break;
@@ -125,18 +126,6 @@ SDL_Texture* Player::loadTexture(CurrentAnim anim) {
                 return Assets::PlayerAnim::swim;
                 break;
 
-            case CurrentAnim::Flying:
-                return Assets::PlayerAnim::flying;
-                break;
-
-            case CurrentAnim::BadFlying:
-                return Assets::PlayerAnim::badFlying;
-                break;
-
-            case CurrentAnim::SplashFloor:
-                return Assets::PlayerAnim::splashFloor;
-                break;
-
             case CurrentAnim::Damage:
                 return Assets::PlayerAnim::damage;
                 break;
@@ -177,22 +166,6 @@ void Player::CheckCollide(float dt,
             if (Vel_Y > 0.02f && ((position.y + 192) <= (platmap.collide.y + 25))) {
                 position.y = platmap.position.y - 192;                      
                 isOnFloor = true;
-
-                if (flying && iCanFlyBTW) {
-                    lives -= 10;
-                    CooldownDamage = 2.0f;
-                    wasAttacked = true;
-                    stop = true;
-                    UI::negativeflash = 0.0f;
-                    UI::opacityflash = 255.0f;
-
-                    float dur = 0.5f;
-                    Camera::shake(dt, 35.0f, 8.0f, dur);
-                }
-
-                if (platmap.sprite != Assets::Platforms[5]) {
-                    flying = false;
-                }
                 
                 if (platmap.sprite == Assets::Platforms[0]) {
                     Vel_Y = 0.f;  
@@ -292,6 +265,9 @@ void Player::CheckCollide(float dt,
         if (SDL_HasIntersectionF(&collide, &collmap.collide) && !collmap.Katched) {
             switch (collmap.foodType) {
                 case FoodType::Ketchup: {
+
+                    sauces.tomato = true;
+
                     points += 500;
                     multiplierdur = 6;
                     multiplier += (multiplier == 1 ? 1 : 2);
@@ -327,18 +303,36 @@ void Player::CheckCollide(float dt,
                     lives += 3;
                 } break;
                 case FoodType::Mayo: {
+
+                    if (sauces.tomato) sauces.mayo = true; else
+                    { sauces.tomato = false; sauces.mayo = false; };
+
                     points += 200;
                     multiplierdur = 6;
                     multiplier += (multiplier == 1 ? 3 : 4);
                     lives += 5;
                 } break;
                 case FoodType::Guacamole: {
+
+                    if (sauces.mayo) sauces.guacamole = true; else
+                    {
+                        sauces.tomato = false ; sauces.mayo = false, sauces.guacamole = false;
+
+                    };
+
                     points += 200;
                     multiplierdur = 6;
                     multiplier += (multiplier == 1 ? 5 : 6);
                     lives += 10;
                 } break;
                 case FoodType::Kerozink: {
+
+                    if (sauces.guacamole) sauces.kerozink = true; else
+                    {
+                        sauces.tomato = false ; sauces.mayo = false, sauces.guacamole = false; sauces.kerozink = false;
+
+                    };
+
                     points += 200;
                     multiplierdur = 6;
                     multiplier += (multiplier == 1 ? 7 : 8);
@@ -358,6 +352,7 @@ void Player::CheckCollide(float dt,
     for (Water &wat : water) {
         if (SDL_HasIntersectionF(&collide, &wat.collide)) {
             inWater = true;
+            jumpLeft = 2;
         }
     }
 }
@@ -407,27 +402,54 @@ void Player::CheckCollideEntitys(float dt, std::vector<Fishoder> &fish, std::vec
 
 void Player::Update(float dt, SDL_Window* window, SDL_Event event, bool isMoving, SDL_FPoint campos) {
 
-    if (lives >= 100.0f) lives = 99.99f;
+    if (lives > 100.0f) lives = 100.0f;
     if (multiplier <= 0) multiplier = 1; else { multiplierdur -= dt; }
 
     if (multiplierdur <= 0) {
         multiplier = 1;
     }
+
+    if (BetterInput::Keyboard::onJustPressed(event, SDL_SCANCODE_T) && sauces.kerozink) {
+        AskeMode = true;
+        askedur = 50.0f;
+
+        UI::opacityflash = 255.0f;
+        UI::negativeflash = 0.0f;
+
+        sauces.tomato = false;
+        sauces.mayo = false;
+        sauces.guacamole = false;
+        sauces.kerozink = false;
+    }
+
+    if (askedur > 0.0f) askedur -= dt; else {
+        if (AskeMode) {
+            UI::opacityflash = 255.0f;
+            UI::negativeflash = 0.0f;
+        }
+        AskeMode = false;
+    };
     
+    if (BetterInput::Mouse::onJustPressed(event, SDL_BUTTON_LEFT)) Global::gamepad = false;
+    else if (BetterInput::Gamepad::onJustPressed(event, 0, SDL_CONTROLLER_BUTTON_A)) Global::gamepad = true;
 
 
-    collide.x = position.x + (SizeSprite.x - 22);
-    collide.y = position.y + 72;
+    collide.x = position.x + (SizeSprite.x - 22.0f);
+    collide.y = position.y + 72.0f;
 
     if (WhatPlatformIs == PlatformType::TranspLeft && !isOnFloor) {
-        Current_World_Speed = 50;
+        Current_World_Speed = 50.0f;
     }   
     
     if (fisheated) {
         fishdur -= dt;
 
         if (fishdur <= 0) {
-            fisheated = false;
+            if (fisheated) {
+                UI::opacityflash = 255.0f;
+                UI::negativeflash = 0.0f;
+                fisheated = false;
+            }
         }
     }
 
@@ -453,45 +475,28 @@ void Player::Update(float dt, SDL_Window* window, SDL_Event event, bool isMoving
     }
 
 
-    if ((wasAttacked || Dead) && !AskeMode && !iCanFlyBTW) {
+    if ((wasAttacked || Dead) && !AskeMode) {
         sprite = loadTexture(CurrentAnim::Damage);
-    }
-
-    else {
+    } else {
         if (!isOnFloor) {
             if (!inWater) {
-                if (!flying) {
-                    if (fabsf(Vel_Y) > 20.0f) rotation += (0 - rotation) * (dt * 20);
+                if (fabsf(Vel_Y) > 20.0f) rotation += (0 - rotation) * (dt * 20);
 
-                    if (Vel_Y > 20.0f) {
-                        sprite = loadTexture(CurrentAnim::Fall);
-                    } else if (Vel_Y < -20.0f) {
-                        sprite = loadTexture(CurrentAnim::Jump);
-                    }
-                } else {
-                    if (!iCanFlyBTW) {
-                        sprite = loadTexture(CurrentAnim::Flying);
-                    } else {
-                        if (fabsf(Vel_Y) > 20.0f) {
-                            sprite = loadTexture(CurrentAnim::BadFlying);
-                            rotation += 320 * dt;
-                        }
-                    }
+                if (Vel_Y > 20.0f) {
+                    sprite = loadTexture(CurrentAnim::Fall);
+                } else if (Vel_Y < -20.0f) {
+                    sprite = loadTexture(CurrentAnim::Jump);
                 }
             } else {
                 sprite = loadTexture(CurrentAnim::Swim);
             }
         } else {
-            if (!iCanFlyBTW && !flying) {
-                if (stop) {
-                    sprite = loadTexture(CurrentAnim::Idle);
-                } else {
-                    sprite = loadTexture(CurrentAnim::Walk);
-                }
-            } else if (iCanFlyBTW) {
-                rotation = 0;
-                sprite = loadTexture(CurrentAnim::SplashFloor);
+            if (stop) {
+                sprite = loadTexture(CurrentAnim::Idle);
+            } else {
+                sprite = loadTexture(CurrentAnim::Walk);
             }
+            rotation = 0;
         }
     }
 
@@ -534,16 +539,6 @@ void Player::Functions::ActionsAndStuffs(float dt, SDL_Window* window, SDL_Event
         wasAttacked = false;
     }
 
-    if (!isOnFloor) {
-        if (flying && !iCanFlyBTW) {
-            rotation += ((atan2f(Vel_Y, Current_World_Speed) * (180.0f / M_PI)) - rotation) * (dt * 20);
-
-            if (rotation >= 40) {
-                iCanFlyBTW = true;
-            }
-        }
-    }
-
 
 
     if (AskeMode) {
@@ -561,20 +556,16 @@ void Player::Functions::ActionsAndStuffs(float dt, SDL_Window* window, SDL_Event
         }
 
         if (InputMapping(window, event, TypeMapping::Jump) && jumpLeft > 0) {
-            Vel_Y = -280;
-            iCanFlyBTW = false;
+            rotation = 0.0f;
+            Vel_Y = -280.0f;
             isOnFloor = false;
             jumpLeft--;
         }
 
-        if (canStop && !iCanFlyBTW) {
+        if (canStop) {
             stop = InputMapping(window, event, TypeMapping::Stop);
         } else if (!canStop) {
             stop = false;
-        }
-
-        if (InputMapping(window, event, TypeMapping::Fly)) {
-            flying = true;
         }
 
     } else {
@@ -590,9 +581,23 @@ void Player::Functions::WaterOrSuper(float dt, SDL_Window* window, SDL_Event eve
     stop = false;
     isOnFloor = false;
 
-    float dx = (float)mousex - (position.x - campos.x);
-    float dy = (float)mousey - (position.y - campos.y);
-    jumpLeft = 2;
+    float dx, dy;
+
+    if (!Global::gamepad) {
+        dx = (float)mousex - (position.x - campos.x);
+        dy = (float)mousey - (position.y - campos.y);
+        jumpLeft = 2;
+    } else {
+        SDL_GameController* pad = SDL_GameControllerFromInstanceID(0);
+
+        if (pad != nullptr) {
+            Sint16 XRAW = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX);
+            Sint16 YRAW = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY);
+
+            dx = (abs(XRAW) > 8000) ? (XRAW / 32767.0f) : 0.0f;
+            dy = (abs(YRAW) > 8000) ? (YRAW / 32767.0f) : 0.0f;
+        }
+    }
 
     float atan = atan2(dy, dx);
 

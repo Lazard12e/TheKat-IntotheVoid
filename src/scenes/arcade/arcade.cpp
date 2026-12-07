@@ -1,5 +1,5 @@
 #include "arcade.h"
-#include "../../plugins/betterInput/betterInput.hpp"
+#include "../../plugins/betterInput/betterInput.h"
 #include "../../code/UI/UI.h"
 #include <vector>
 #include "../../Global.h"
@@ -14,6 +14,8 @@ std::vector<Shadowner> ArcadeScene::shadowner_entitys(14);
 std::vector<Spikader> ArcadeScene::spikader_entitys(14);
 
 std::vector<Water> ArcadeScene::water_map(8);
+
+bool ArcadeScene::pause = false;
 
 float cooldown = 0;
 
@@ -160,19 +162,15 @@ void ArcadeScene::generate() {
 }
 
 
-void ArcadeScene::Update(float dt, SDL_Event event, SDL_Window *window, SDL_Renderer *render, SDL_FPoint &playerpos, float &WorldSpeed, SDL_FPoint cam) {
+void ArcadeScene::Update(float dt, SDL_Event event, SDL_Window *window, SDL_Renderer *render, SDL_FPoint &playerpos, float &WorldSpeed, SDL_FPoint cam, bool &moving) {
     if (BetterInput::Keyboard::onJustPressed(event, SDL_SCANCODE_R)) {
         generate();
     }
 
     bool fisheated = player.fisheated;
-    bool moving = isMoving(player.stop, player.isOnFloor, player.WhatPlatformIs);
-    player.Update(dt, window, event, moving, cam);
+    bool movingp = isMoving(player.stop, player.isOnFloor, player.WhatPlatformIs);
 
-    if (!fisheated && !player.Dead) {
-        player.CheckCollide(dt, platforms_map, collectoon_map, water_map);
-        player.CheckCollideEntitys(dt, fishoder_entitys, shadowner_entitys, spikader_entitys);
-    }
+    moving = movingp;
         
     playerpos = player.position;
     WorldSpeed = player.Current_World_Speed;
@@ -181,36 +179,46 @@ void ArcadeScene::Update(float dt, SDL_Event event, SDL_Window *window, SDL_Rend
         generate();
     }
 
+    if (!pause) {
+
+        player.Update(dt, window, event, movingp, cam);
+
+        if (!fisheated && !player.Dead) {
+            player.CheckCollide(dt, platforms_map, collectoon_map, water_map);
+            player.CheckCollideEntitys(dt, fishoder_entitys, shadowner_entitys, spikader_entitys);
+        }
+
+        for (Platform &platforms : platforms_map) platforms.Update(dt, player.Current_World_Speed, movingp, platforms_map);
+        for (Collectoon &collectoons : collectoon_map) collectoons.Update(dt, player.Current_World_Speed, movingp);
+        for (Shadowner &shad : shadowner_entitys) shad.Update(dt, player.position, player.Current_World_Speed, movingp, (!fisheated && player.CooldownDamage <= 0));
+        for (Fishoder &fish : fishoder_entitys) fish.Update(dt, player.Current_World_Speed, movingp);
+        for (Spikader &spiky : spikader_entitys) spiky.Update(dt, player.Current_World_Speed, movingp);
+        for (Water &wat : water_map) wat.Update(dt, player.Current_World_Speed, movingp);
 
 
-    for (Platform &platforms : platforms_map) platforms.Update(dt, window, player.Current_World_Speed, moving, platforms_map);
-    for (Collectoon &collectoons : collectoon_map) collectoons.Update(dt, window, player.Current_World_Speed, moving);
-    for (Shadowner &shad : shadowner_entitys) shad.Update(dt, window, player.position, player.Current_World_Speed, moving, (!fisheated && player.CooldownDamage <= 0));
-    for (Fishoder &fish : fishoder_entitys) fish.Update(dt, window, player.Current_World_Speed, moving);
-    for (Spikader &spiky : spikader_entitys) spiky.Update(dt, window, player.Current_World_Speed, moving);
-    for (Water &wat : water_map) wat.Update(dt, window, player.Current_World_Speed, moving);
 
-    if (player.AskeMode) {
-        if (cooldown <= 0) {
+        if (player.AskeMode) {
+            if (cooldown <= 0) {
 
 
-            if (!Global::ArmorData::Particles::fire && !Global::ArmorData::canPressed) {
-                if (BetterInput::Mouse::onJustPressed(event, SDL_BUTTON_LEFT)) {
-                    player.armors.Shoot(fishoder_entitys, shadowner_entitys, spikader_entitys, platforms_map, window);
-                    cooldown = Global::ArmorData::cooldown;
+                if (!Global::ArmorData::Particles::fire && !Global::ArmorData::canPressed) {
+                    if (BetterInput::Mouse::onJustPressed(event, SDL_BUTTON_LEFT)) {
+                        player.armors.Shoot(fishoder_entitys, shadowner_entitys, spikader_entitys, platforms_map, window);
+                        cooldown = Global::ArmorData::cooldown;
+                    }
+                } else {
+                    if (BetterInput::Mouse::onPressed(SDL_BUTTON_LEFT)) {
+                        player.armors.Shoot(fishoder_entitys, shadowner_entitys, spikader_entitys, platforms_map, window);
+                        cooldown = Global::ArmorData::cooldown;
+                    }
                 }
             } else {
-                if (BetterInput::Mouse::onPressed(SDL_BUTTON_LEFT)) {
-                    player.armors.Shoot(fishoder_entitys, shadowner_entitys, spikader_entitys, platforms_map, window);
-                    cooldown = Global::ArmorData::cooldown;
+                if (!Global::ArmorData::Particles::fire) {
+                    float dur = 0.5;
+                    Camera::shake(dt, 40, 4, dur);
                 }
+                cooldown -= dt;
             }
-        } else {
-            if (!Global::ArmorData::Particles::fire) {
-                float dur = 0.5;
-                Camera::shake(dt, 40, 4, dur);
-            }
-            cooldown -= dt;
         }
     }
 }
@@ -227,7 +235,7 @@ void ArcadeScene::Render(float dt, SDL_Event event, SDL_Window* window, SDL_Rend
     for (Water &wat : water_map) wat.Draw(render, cam);
         
 
-    UI::Renderize(dt, event, window, render, player.points, player.lives, &player);
+    UI::Renderize(dt, event, window, render, player.points, player.lives, pause, &player, this);
 
     if (!fisheated) {
         player.func.Draw(render, cam);

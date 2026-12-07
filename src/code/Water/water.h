@@ -1,7 +1,7 @@
 #ifndef WATER_H
 #define WATER_H
 
-#include "../../include/SDL2/SDL.h"
+#include "../../include/SDL2/SDL_render.h"
 
 class Water
 {
@@ -13,9 +13,9 @@ public:
     SDL_FRect collide = {0, 0, 362, 176};
 
     void Create(SDL_FPoint pos);
-    void Update(float dt, SDL_Window* window, float WorldSpeed, bool Moving);
+    void Update(float dt, float WorldSpeed, bool Moving);
     void Draw(SDL_Renderer* render, SDL_FPoint campos);
-    void Regenerate(SDL_Window* window);
+    void Regenerate();
 };
 
 #endif

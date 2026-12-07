@@ -22,6 +22,8 @@ class ArcadeScene {
 
         static std::vector<Water> water_map;
 
+        static bool pause;
+
         void generate();
         bool isMoving(bool Stop, bool onFloor, PlatformType CurrentPlat);
 
@@ -31,7 +33,8 @@ class ArcadeScene {
             SDL_Renderer* render, 
             SDL_FPoint &playerpos,
             float &WorldSpeed,
-            SDL_FPoint cam
+            SDL_FPoint cam,
+            bool &moving
         );
 
         void Render(

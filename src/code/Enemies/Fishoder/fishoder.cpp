@@ -1,5 +1,6 @@
 #include "fishoder.h"
 #include "../../../assets/download/assets.h"
+#include "../../../Global.h"
 #include <cmath>
 #include <cstdlib>
 
@@ -8,9 +9,7 @@ void Fishoder::Create(SDL_FPoint pos, bool activated) {
     active = activated;
 } 
 
-void Fishoder::Regenerate(SDL_Window *window) {
-    int w = 0;
-    SDL_GetWindowSize(window, &w, NULL);
+void Fishoder::Regenerate() {
     timeleftdt = 0;
     active = ((rand() % 100) < 20);
     velocity = ((rand() % 100) < 70) ? 120 : 250;
@@ -19,11 +18,11 @@ void Fishoder::Regenerate(SDL_Window *window) {
     velocityY = -velocity;
     rotation = 0; 
     position = {
-        (float)w, (float)(-16 + (rand() % 32)) * 280
+        (float)Global::renderSize.x, (float)(-16 + (rand() % 32)) * 280
     };
 }
 
-void Fishoder::Update(float dt, SDL_Window *window, float WorldSpeed, bool Moving) {
+void Fishoder::Update(float dt, float WorldSpeed, bool Moving) {
     if (Moving) {
         position.x -= (velocity + WorldSpeed) * dt;
     } else {
@@ -43,8 +42,8 @@ void Fishoder::Update(float dt, SDL_Window *window, float WorldSpeed, bool Movin
         position.y += velocityY * dt;
     }
 
-    if (position.x < -165) {
-        Regenerate(window);
+    if (position.x < -420) {
+        Regenerate();
     }
 
     collide.x = position.x + 86;

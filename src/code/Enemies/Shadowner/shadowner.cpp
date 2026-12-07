@@ -1,7 +1,7 @@
 #include "shadowner.h"
 #include "../../../assets/download/assets.h"
+#include "../../../Global.h"
 #include <cmath>
-#include <cstdio>
 #include <cstdlib>
 
 void Shadowner::Create(SDL_FPoint pos, bool activated) {
@@ -9,20 +9,18 @@ void Shadowner::Create(SDL_FPoint pos, bool activated) {
     active = activated;
 }
 
-void Shadowner::Regenerate(SDL_Window *window) {
-    int w = 0;
-    SDL_GetWindowSize(window, &w, NULL);
+void Shadowner::Regenerate() {
     active = ((rand() % 100) < 20);
     timeleftdt = 0;
     attack = true;
     dead = false;
     collide.y = -1000;
     position = {
-        (float)w, (float)(-16 + (rand() % 32)) * 128
+        (float)Global::renderSize.x, (float)(-16 + (rand() % 32)) * 128
     };
 }
 
-void Shadowner::Update(float dt, SDL_Window *window, SDL_FPoint playerPos, float WorldSpeed, bool Moving, bool activePlayer) {
+void Shadowner::Update(float dt, SDL_FPoint playerPos, float WorldSpeed, bool Moving, bool activePlayer) {
     if (Moving) {
         position.x -= WorldSpeed * dt;
     }
@@ -69,8 +67,8 @@ void Shadowner::Update(float dt, SDL_Window *window, SDL_FPoint playerPos, float
         rotation -= 80 * dt;
     }
 
-    if (position.x < -228) {
-        Regenerate(window);
+    if (position.x < -392) {
+        Regenerate();
     }
     collide.x = position.x + 44;
     collide.y = position.y + 32;

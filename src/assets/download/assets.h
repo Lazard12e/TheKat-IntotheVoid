@@ -45,12 +45,15 @@ namespace Assets {
 
             inline SDL_Texture* gun;
             inline SDL_Texture* sight;
+            inline SDL_Texture* sauceCounter;
+            inline SDL_Texture* sauceCounterActive;
 
             inline Mix_Chunk* sound;
         }
     };
 
     inline SDL_Texture* Background;
+    inline SDL_Texture* BackgroundM;
     inline SDL_Texture* Platforms[8];
     inline SDL_Surface* icon;
 
@@ -90,6 +93,11 @@ namespace Assets {
             inline SDL_Texture* PanelPoints;
             inline SDL_Texture* PanelMultip;
 
+            inline SDL_Texture* Pause;
+
+            inline SDL_Texture* Restart;
+            inline SDL_Texture* Home;
+
             namespace Status {
                 inline SDL_Texture* StatusPanel;
                 inline SDL_Texture* LiveRoulete;
@@ -108,9 +116,9 @@ namespace Assets {
         }
 
         namespace Fonts {
-            inline TTF_Font* eas_analog;
-            inline TTF_Font* uniex_mono;
-            inline TTF_Font* monogram_ext;
+            inline std::string eas_analog;
+            inline std::string uniex_mono;
+            inline std::string monogram_ext;
         };
     };
 

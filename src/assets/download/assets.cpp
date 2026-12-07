@@ -1,5 +1,4 @@
 #include "assets.h"
-#include "../../include/SDL2/SDL_ttf.h"
 #include "../../plugins/JSON/json.hpp"
 #include "../../include/SDL2/SDL_mixer.h"
 #include "../../include/SDL2/SDL_image.h"
@@ -85,6 +84,12 @@ void Assets::LoadCurrent(SDL_Renderer *render, std::string JSONpath) {
     std::string sight = prefix + "assets/Images/UI/Game/ASKE/sight.png";
     PlayerAnim::ASKE::sight = IMG_LoadTexture(render, sight.c_str());
 
+    std::string sauceCN = prefix + "assets/Images/UI/Game/ASKE/sauce/sauce.png";
+    PlayerAnim::ASKE::sauceCounter = IMG_LoadTexture(render, sauceCN.c_str());
+
+    std::string sauceCA = prefix + "assets/Images/UI/Game/ASKE/sauce/sauceActive.png";
+    PlayerAnim::ASKE::sauceCounterActive = IMG_LoadTexture(render, sauceCA.c_str());
+
     // Guns Data
 
     Global::ArmorData::name = data["ARMOR_PROPERTYS"][std::to_string(Global::CurrentArmor)]["name"].get<std::string>();
@@ -164,6 +169,14 @@ void Assets::LoadAll(SDL_Renderer *render) {
     UI::Game::PanelPoints           = IMG_LoadTexture(render, panelppath.c_str());
     UI::Game::PanelMultip           = IMG_LoadTexture(render, panelmpath.c_str());
 
+    std::string pause = prefix + "assets/Images/UI/Game/Pause/pause.png";
+    std::string reset = prefix + "assets/Images/UI/Game/Pause/restart.png";
+    std::string home = prefix + "assets/Images/UI/Game/Pause/home.png";
+
+    UI::Game::Pause                 = IMG_LoadTexture(render, pause.c_str());
+    UI::Game::Restart               = IMG_LoadTexture(render, reset.c_str());
+    UI::Game::Home                  = IMG_LoadTexture(render, home.c_str());
+
     std::string statusp = prefix + "assets/Images/UI/Game/Status/panel.png";
     std::string liveroul = prefix + "assets/Images/UI/Game/Status/live.png";
     std::string durroul = prefix + "assets/Images/UI/Game/Status/dur.png";
@@ -174,16 +187,14 @@ void Assets::LoadAll(SDL_Renderer *render) {
     UI::Game::Status::DurRoulete    = IMG_LoadTexture(render, durroul.c_str());
     UI::Game::Status::EnergyRoulete = IMG_LoadTexture(render, enerroul.c_str());
 
-    std::string back = prefix + "assets/Images/Backgrounds/background.png"; 
+    std::string back = prefix + "assets/Images/Backgrounds/background.png";
+    std::string backm = prefix + "assets/Images/Backgrounds/background2.png";
     Background                      = IMG_LoadTexture(render, back.c_str());
+    BackgroundM                     = IMG_LoadTexture(render, backm.c_str());
 
-    std::string analogeas = prefix + "assets/Fonts/eas-vhs.ttf"; 
-    std::string monogramext = prefix + "assets/Fonts/monogram-extended.ttf"; 
-    std::string uniexmono = prefix + "assets/Fonts/UnifontExMono.ttf"; 
-
-    UI::Fonts::eas_analog           = TTF_OpenFont(analogeas.c_str(), 42);
-    UI::Fonts::monogram_ext         = TTF_OpenFont(monogramext.c_str(), 42);
-    UI::Fonts::uniex_mono           = TTF_OpenFont(uniexmono.c_str(), 28);
+    UI::Fonts::eas_analog           = prefix + "assets/Fonts/eas-vhs.ttf";
+    UI::Fonts::monogram_ext         = prefix + "assets/Fonts/monogram-extended.ttf";
+    UI::Fonts::uniex_mono           = prefix + "assets/Fonts/UnifontExMono.ttf";
     
 
     std::string fishoder = prefix + "assets/Images/Enemies/Fishoder/fishoder.png";

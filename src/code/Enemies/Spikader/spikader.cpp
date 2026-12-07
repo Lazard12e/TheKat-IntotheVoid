@@ -1,5 +1,6 @@
 #include "spikader.h"
 #include "../../../assets/download/assets.h"
+#include "../../../Global.h"
 #include <cmath>
 
 void Spikader::Create(SDL_FPoint pos, bool activated) {
@@ -7,17 +8,15 @@ void Spikader::Create(SDL_FPoint pos, bool activated) {
     active = activated;
 }
 
-void Spikader::Regenerate(SDL_Window *window) {
-    int w = 0;
-    SDL_GetWindowSize(window, &w, NULL);
+void Spikader::Regenerate() {
 
     active = ((rand() % 100) < 40);
     timeleftdt = 0;
-    position.x = w;
+    position.x = Global::renderSize.x;
     position.y = (float)(-16 + (rand() % 32)) * 104;
 }
 
-void Spikader::Update(float dt, SDL_Window *window, float WorldSpeed, bool Moving) {
+void Spikader::Update(float dt, float WorldSpeed, bool Moving) {
     if (Moving) {
         position.x -= WorldSpeed * dt;
     }
@@ -27,8 +26,8 @@ void Spikader::Update(float dt, SDL_Window *window, float WorldSpeed, bool Movin
 
     position.y += cos(timeleftdt * 10) * 0.5;
 
-    if (position.x < -100) {
-        Regenerate(window);
+    if (position.x < -200) {
+        Regenerate();
     }
 
     collide.x = position.x;

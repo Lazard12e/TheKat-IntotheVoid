@@ -1,30 +1,29 @@
 #include "water.h"
+#include "../../Global.h"
 #include "../../assets/download/assets.h"
 
 void Water::Create(SDL_FPoint pos) {
     position = pos;
 }
 
-void Water::Regenerate(SDL_Window* window) {
-    int w;
-    SDL_GetWindowSize(window, &w, NULL);
+void Water::Regenerate() {
     timeleftdt = 0;
 
     position = {
-        (float)w, (float)(-16 + (rand() % 32)) * 128
+        (float)Global::renderSize.x, (float)(-16 + (rand() % 32)) * 128
     };
 }
 
-void Water::Update(float dt, SDL_Window* window, float WorldSpeed, bool Moving) {
+void Water::Update(float dt, float WorldSpeed, bool Moving) {
     if (Moving) {
         position.x -= WorldSpeed * dt;
     }
 
     timeleftdt += dt;
-    CurrentFrame = (int)(timeleftdt * 12) % 4;
+    CurrentFrame = (int)(timeleftdt * 12) % 5;
 
-    if (position.x < -440) {
-        Regenerate(window);
+    if (position.x < -556) {
+        Regenerate();
     }
 
     collide.x = position.x + 44;

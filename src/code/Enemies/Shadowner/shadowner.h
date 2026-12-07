@@ -1,7 +1,8 @@
 #ifndef SHAD_H
 #define SHAD_H
 
-#include "../../../include/SDL2/SDL.h"
+#include "../../../include/SDL2/SDL_render.h"
+
 
 class Shadowner {
     private:
@@ -18,9 +19,9 @@ class Shadowner {
         SDL_FRect collide = {-1000, -1000, 66, 66};
 
         void Create(SDL_FPoint pos, bool activated);
-        void Update(float dt, SDL_Window* window, SDL_FPoint playerPos, float WorldSpeed, bool Moving, bool activePlayer);
+        void Update(float dt, SDL_FPoint playerPos, float WorldSpeed, bool Moving, bool activePlayer);
         void Draw(SDL_Renderer* render, SDL_FPoint campos);
-        void Regenerate(SDL_Window* window);
+        void Regenerate();
 };
 
 #endif

@@ -400,7 +400,7 @@ case "$confirm" in
         if [ "$DEVICE" = "linux" ]; then
             if [ "$ARCHITECTURE" = "x86_64" ] ; then 
                 mkdir -p builder/linux/x86_64
-                g++ $(find src -type f -name "*.cpp") -O2 -o builder/linux/x86_64/TheKatITV -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer &
+                g++ $(find src -type f \( -name "*.cpp" -o -name "*.c" \)) -O2 -o builder/linux/x86_64/TheKatITV -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer &
                 show_loading $!
                 wait $!
                 RESULT=$?
@@ -409,7 +409,7 @@ case "$confirm" in
                 fi
             elif [ "$ARCHITECTURE" = "x86" ]; then 
                 mkdir -p builder/linux/x86
-                g++ $(find src -type f -name "*.cpp") -O2 -o builder/linux/x86/TheKatITV -m32 -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer &
+                g++ $(find src -type f \( -name "*.cpp" -o -name "*.c" \)) -O2 -o builder/linux/x86/TheKatITV -m32 -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer &
                 show_loading $!
                 wait $!
                 RESULT=$?
@@ -421,7 +421,7 @@ case "$confirm" in
             if [ "$ARCHITECTURE" = "x86_64" ] ; then 
                 mkdir -p builder/windows/x86_64
                 x86_64-w64-mingw32-windres src/resource.rc builder/windows/x86_64/resource.o  
-                x86_64-w64-mingw32-g++ $(find src -type f -name "*.cpp") -O2 -o builder/windows/x86_64/TheKatITV.exe -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -static-libgcc -static-libstdc++ &
+                x86_64-w64-mingw32-g++ $(find src -type f \( -name "*.cpp" -o -name "*.c" \)) -O2 -o builder/windows/x86_64/TheKatITV.exe -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -static-libgcc -static-libstdc++ &
                 LOADTEXT="Cooking... "
                 show_loading $!
                 wait $!
@@ -433,7 +433,7 @@ case "$confirm" in
             elif [ "$ARCHITECTURE" = "x86" ]; then 
                 mkdir -p builder/windows/x86
                 i686-w64-mingw32-windres src/resource.rc builder/windows/x86_64/resource.o  
-                i686-w64-mingw32-g++ $(find src -type f -name "*.cpp") -O2 -o builder/windows/x86/TheKatITV.exe -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -static-libgcc -static-libstdc++ &
+                i686-w64-mingw32-g++ $(find src -type f \( -name "*.cpp" -o -name "*.c" \)) -O2 -o builder/windows/x86/TheKatITV.exe -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -static-libgcc -static-libstdc++ &
                 show_loading $!
                 wait $!
                 RESULT=$?
@@ -474,7 +474,7 @@ case "$confirm" in
             mkdir -p builder/psvita/
 
             {
-                arm-vita-eabi-g++ -Wno-psabi $(find src -type f -name "*.cpp") -O2 -std=c++17 -Wl,-q \
+                arm-vita-eabi-g++ -Wno-psabi $(find src -type f \( -name "*.cpp" -o -name "*.c" \)) -O2 -std=c++17 -Wl,-q \
                 -I$VITASDK/arm-vita-eabi/include \
                 -I$VITASDK/arm-vita-eabi/include/SDL2 \
                 -L$VITASDK/arm-vita-eabi/lib \

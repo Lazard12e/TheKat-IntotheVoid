@@ -1,13 +1,13 @@
 #include "platform.h"
 #include "../../include/SDL2/SDL_rect.h"
 #include "../../include/SDL2/SDL_render.h"
-#include "../../include/SDL2/SDL_video.h"
 #include <cstdlib>
 #include <vector>
 
 #include "../../assets/download/assets.h"
 #include "../../plugins/camera/camera.h"
 #include "../../code/UI/UI.h"
+#include "../../Global.h"
 
 SDL_Texture* Platform::LoadTexture(PlatformType type) {
     switch (type) {
@@ -28,13 +28,9 @@ void Platform::Create(SDL_FPoint pos, PlatformType type, int sizexn) {
     sizex = sizexn;
 }
 
-void Platform::Regenerate(SDL_Window* window) {
+void Platform::Regenerate() {
     
     sizex = 1 + (rand() % 5);
-
-    int Widthwin;
-
-    SDL_GetWindowSize(window, &Widthwin, NULL);
 
     int anim = 0;
 
@@ -49,12 +45,12 @@ void Platform::Regenerate(SDL_Window* window) {
 
     velocity = 12 + (rand() % 24);
 
-    position.x = Widthwin + (sizex * 64);
+    position.x = Global::renderSize.x + (sizex * 64);
     position.y = RowSepare * 64;
     sprite = LoadTexture((PlatformType)(anim));
 }
 
-void Platform::Update(float dt, SDL_Window *window, float WorldSpeed, bool Moving, std::vector<Platform> &plat) {
+void Platform::Update(float dt, float WorldSpeed, bool Moving, std::vector<Platform> &plat) {
     if (Moving) {
         position.x -= WorldSpeed * dt; 
     }
@@ -89,8 +85,8 @@ void Platform::Update(float dt, SDL_Window *window, float WorldSpeed, bool Movin
         }
     }
 
-    if (position.x < -128 * sizex) {
-        Regenerate(window);
+    if (position.x < -256 * sizex) {
+        Regenerate();
     }
 
 

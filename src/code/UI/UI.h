@@ -2,10 +2,12 @@
 #include "../../include/SDL2/SDL_rect.h"
 #include "../../include/SDL2/SDL_render.h"
 #include "../../include/SDL2/SDL_video.h"
+#include "../../include/SDL2/SDL_FontCache.h"
 #include <cmath>
 #include <cstdio>
 #include <string>
 #include "../../assets/download/assets.h"
+#include "../../scenes/arcade/arcade.h"
 #include "../Player/player.h"
 
 enum class ToSCENES {
@@ -14,23 +16,28 @@ enum class ToSCENES {
 
 class UI {
     private:
-        static SDL_Texture* textState;
-        static std::string lastState;
-        static SDL_Rect destState;
-
-        static SDL_Texture* textPoints;
-        static long long lastPoints;
-        static SDL_Rect destPoints;
-
-        static SDL_Texture* textMultp;
-        static float lastMultp;
-        static SDL_Rect destMultp;
+        static FC_Font* fontState;
+        static FC_Font* fontPoints;
+        static FC_Font* fontMultp;
     public:
         std::string score = "000.000.000";
         std::string multiplier = "0 X";
         std::string aloy = "X 0";
 
         static std::string playerStatus;
+
+        static int sauce;
+        static float saucePos;
+
+        static float sauceAnimTime;
+
+        static float multPos;
+        static float multpAnimTime;
+
+        static float pauseAnimTime;
+        static int pauseFrame;
+
+        static float statusAnimTime;
 
         static float timeleftdt;
         static bool eatedFrame;
@@ -47,7 +54,9 @@ class UI {
             SDL_Renderer* render,
             float points,
             float lives,
-            Player *player
+            bool &pause,
+            Player *player,
+            ArcadeScene *scene
         );
         static void Clean();
 };

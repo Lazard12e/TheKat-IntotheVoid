@@ -13,6 +13,10 @@ class Global {
         static SCENES CurrentScene;
         int Aloy;
 
+        static bool gamepad;
+
+        static SDL_Point renderSize;
+
         struct ArmorData {
             inline static std::string name = "";
             inline static float size = 0;

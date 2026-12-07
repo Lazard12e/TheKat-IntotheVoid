@@ -40,9 +40,9 @@ class Platform {
 
         SDL_Texture* LoadTexture(PlatformType type);
         void Create(SDL_FPoint pos, PlatformType type, int sizexn);
-        void Update(float dt, SDL_Window* window, float WorldSpeed, bool Moving, std::vector<Platform> &plat);
+        void Update(float dt, float WorldSpeed, bool Moving, std::vector<Platform> &plat);
         void Draw(SDL_Renderer* render, SDL_FPoint campos);
-        void Regenerate(SDL_Window* window);
+        void Regenerate();
         void Explote(
             std::vector<Fishoder> &fish,
             std::vector<Shadowner> &shad,
