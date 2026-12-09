@@ -145,11 +145,11 @@ A few steps will appear, just follow them, and that's it! It's compiled!
 ---
 ## Verified Devices
 - **Intel Core Duo (HP dv6500) with MX Linux + Fluxbox**: 60 FPS Stable
+- **Intel Core Duo (HP dv6500) with MX Linux + Budgie**: ~25 FPS
 - **Intel i3-2100, HDD, 8GB RAM, Fedora 45 + Gnome**: 60/75 FPS Stable
 - **Redmi 9A (crdroid/MIUI)**: 60 FPS Stable
 - **Vita3K in Redmi 9A**: min ~45 FPS
 - **Web in Intel Core i3-2100**: 60/75 FPS Stable
-
 ---
 > **NOTE!!** System requirements for platforms other than PC and Android haven't been verified, help me find out if they work properly!
 
