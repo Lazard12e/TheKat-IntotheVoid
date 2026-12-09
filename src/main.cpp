@@ -1,11 +1,10 @@
-
-
 #include "include/SDL2/SDL_events.h"
 #include "include/SDL2/SDL_gamecontroller.h"
 #include "include/SDL2/SDL_mixer.h"
 #include "include/SDL2/SDL_mouse.h"
 #include "include/SDL2/SDL_rect.h"
 #include "include/SDL2/SDL_render.h"
+#include "include/SDL2/SDL_stdinc.h"
 #include "include/SDL2/SDL_timer.h"
 #include "include/SDL2/SDL_ttf.h"
 #include "include/SDL2/SDL_video.h"
@@ -13,7 +12,6 @@
 
 #include <cstdlib>
 #include "time.h"
-
 
 #include "scenes/arcade/arcade.h"
 
@@ -24,9 +22,30 @@
 #include "Global.h"
 #include "code/UI/UI.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 SCENES Global::CurrentScene = SCENES::MENU;
 SDL_Point Global::renderSize = {0, 0};
 bool Global::gamepad = false;
+
+struct Gamectx {
+    double &dt;
+    Uint32 &last_time;
+    bool &moving;
+    SDL_Event &event;
+    bool &loop;
+    SDL_Renderer* &render;
+    SDL_Window* &window;
+    SCENES &LastScene;
+    Camera &cam;
+    ArcadeScene &arcadescn;
+    SDL_FPoint &playPos;
+    float &CamSpeed;
+    float &desplb1X;
+    float &desplb2X;
+};
 
 void Camera::shake(float dt, float freq, float amp, float& dur) {
     position.x -= lastOffset.x;
@@ -77,6 +96,117 @@ void RenderParallaxLayer(
             SDL_RenderCopyF(render, texture, nullptr, &dest);
         }
     }
+}
+
+void mainLoop(
+    void* arg
+) {
+
+    Gamectx *ctx = static_cast<Gamectx*>(arg);
+    while (SDL_PollEvent(&ctx->event)) {
+            if (ctx->event.type == SDL_QUIT) {
+                ctx->loop = false;
+            }
+        }
+
+        int w, h;
+
+        BetterInput::update();
+
+
+        SDL_GetRendererOutputSize(ctx->render, &w, &h);
+
+        if (Global::renderSize.x != w) {
+            Global::renderSize.x = w;
+        }
+
+        if (Global::renderSize.y != h) {
+            Global::renderSize.y = h;
+        }
+
+        if (BetterInput::Keyboard::onJustPressed(ctx->event, SDL_SCANCODE_KP_ENTER) || BetterInput::Gamepad::onJustPressed(ctx->event, 0, SDL_CONTROLLER_BUTTON_START)) {
+            Global::CurrentScene = SCENES::ARCADE;
+        } else if (BetterInput::Keyboard::onJustPressed(ctx->event, SDL_SCANCODE_ESCAPE) || BetterInput::Gamepad::onJustPressed(ctx->event, 0, SDL_CONTROLLER_BUTTON_BACK)) {
+            Global::CurrentScene = SCENES::MENU;
+        }
+
+        if (ctx->LastScene != Global::CurrentScene) {
+            if (Global::CurrentScene == SCENES::ARCADE) {
+                ctx->arcadescn.generate();
+            } else { 
+                ctx->CamSpeed = 120;
+                ctx->playPos = {0, (float)-h * 2};
+            }
+            ctx->LastScene = Global::CurrentScene;
+        }
+
+        
+
+        Uint32 current_time = SDL_GetTicks();
+        ctx->dt = (current_time - ctx->last_time) / 1000.0; 
+        ctx->last_time = current_time;
+
+        //xtest += 20 * dt;
+
+        
+        
+
+        SDL_SetRenderDrawColor(ctx->render, 0, 0, 0, 255);   
+        SDL_RenderClear(ctx->render);
+
+        if (Global::CurrentScene == SCENES::ARCADE) {
+            ctx->arcadescn.Update(ctx->dt, ctx->event, ctx->window, ctx->render, ctx->playPos, ctx->CamSpeed, ctx->cam.position, ctx->moving);
+        }
+
+        ctx->cam.position.x += ((ctx->playPos.x - 100.0f) - ctx->cam.position.x) * (ctx->dt * 5);
+        ctx->cam.position.y += ((ctx->playPos.y - 250.0f) - ctx->cam.position.y) * (ctx->dt * 5);
+
+        float speedLayer1 = ctx->moving ? ((ctx->CamSpeed / 5.0f) + 80.0f) : 80.0f;
+        float speedLayer2 = ctx->moving ? ((ctx->CamSpeed / 4.0f) + 80.0f) : 160.0f;
+
+        RenderParallaxLayer(ctx->render, Assets::Background,  ctx->desplb1X, ctx->cam.position.y, speedLayer1, 5.0f, ctx->dt, w, h);
+        RenderParallaxLayer(ctx->render, Assets::BackgroundM, ctx->desplb2X, ctx->cam.position.y, speedLayer2, 4.0f, ctx->dt, w, h);
+
+
+        if (Global::CurrentScene == SCENES::ARCADE) {
+            ctx->arcadescn.Render(ctx->dt, ctx->event,ctx-> window, ctx->render, ctx->cam.position);
+
+            Mix_VolumeMusic(86);
+        } else if (Global::CurrentScene == SCENES::MENU) {
+            Mix_VolumeMusic(MIX_MAX_VOLUME);
+            SDL_Rect playsrc = {0, 0, 440, 74};
+            SDL_FRect playdest = {-200 * 1.5, (float)h / 2, 440 * 1.5, 74 * 1.5};
+
+            SDL_Point mousepos;
+
+
+            if (BetterInput::Mouse::onJustPressedwithPosition(ctx->event, SDL_BUTTON_LEFT, mousepos)) {
+                SDL_FPoint mousefpos = {(float)mousepos.x, (float)mousepos.y}; 
+                if (SDL_PointInFRect(&mousefpos, &playdest)) {
+                    Global::CurrentScene = SCENES::ARCADE;
+                }
+            }
+
+            SDL_RenderCopyF(ctx->render, Assets::UI::Menu::Play, &playsrc, &playdest);
+
+            SDL_Rect logosrc = {0, 0, 190, 143};
+            SDL_FRect logodest = {(w / 2.0f) - 190.0f + 140.0f, (h / 2.0f) - 143.0f - 40.0f, 190.0f * 2, 143.0f * 2};
+            SDL_RenderCopyF(
+                ctx->render, 
+                Assets::Logo, 
+                &logosrc, 
+                &logodest
+            );
+
+        }
+
+        SDL_RenderPresent(ctx->render);
+
+        #ifdef __EMSCRIPTEN__
+        if (!ctx->loop) {
+            emscripten_cancel_main_loop();
+        }
+        #endif
 }
 
 
@@ -156,106 +286,15 @@ int main(int argc, char **argv) {
     SDL_FPoint playPos = {0, 0};
     float CamSpeed = 120;
 
-    while (loopithing) {
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_QUIT) {
-                loopithing = false;
-            }
+    Gamectx ctx = {dt, last_time, moving, event, loopithing, render, window, LastScene, cam, arcadescn, playPos, CamSpeed, desplb1X, desplb2X};
+
+    #ifdef __EMSCRIPTEN__ 
+        emscripten_set_main_loop_arg(mainLoop, &ctx, 0, 1);
+    #else
+        while (loopithing) {
+            mainLoop(&ctx);
         }
-
-        int w, h;
-
-        BetterInput::update();
-
-
-        SDL_GetRendererOutputSize(render, &w, &h);
-
-        if (Global::renderSize.x != w) {
-            Global::renderSize.x = w;
-        }
-
-        if (Global::renderSize.y != h) {
-            Global::renderSize.y = h;
-        }
-
-        if (BetterInput::Keyboard::onJustPressed(event, SDL_SCANCODE_KP_ENTER) || BetterInput::Gamepad::onJustPressed(event, 0, SDL_CONTROLLER_BUTTON_START)) {
-            Global::CurrentScene = SCENES::ARCADE;
-        } else if (BetterInput::Keyboard::onJustPressed(event, SDL_SCANCODE_ESCAPE) || BetterInput::Gamepad::onJustPressed(event, 0, SDL_CONTROLLER_BUTTON_BACK)) {
-            Global::CurrentScene = SCENES::MENU;
-        }
-
-        if (LastScene != Global::CurrentScene) {
-            if (Global::CurrentScene == SCENES::ARCADE) {
-                arcadescn.generate();
-            } else { 
-                CamSpeed = 120;
-                playPos = {0, (float)-h * 2};
-            }
-            LastScene = Global::CurrentScene;
-        }
-
-        
-
-        Uint32 current_time = SDL_GetTicks();
-        dt = (current_time - last_time) / 1000.0; 
-        last_time = current_time;
-
-        //xtest += 20 * dt;
-
-        
-        
-
-        SDL_SetRenderDrawColor(render, 0, 0, 0, 255);   
-        SDL_RenderClear(render);
-
-        if (Global::CurrentScene == SCENES::ARCADE) {
-            arcadescn.Update(dt, event, window, render, playPos, CamSpeed, cam.position, moving);
-        }
-
-        cam.position.x += ((playPos.x - 100) - cam.position.x) * (dt * 5);
-        cam.position.y += ((playPos.y - 250.0f) - cam.position.y) * (dt * 5);
-
-        float speedLayer1 = moving ? ((CamSpeed / 5.0f) + 80.0f) : 80.0f;
-        float speedLayer2 = moving ? ((CamSpeed / 4.0f) + 80.0f) : 160.0f;
-
-        RenderParallaxLayer(render, Assets::Background,  desplb1X, cam.position.y, speedLayer1, 5.0f, dt, w, h);
-        RenderParallaxLayer(render, Assets::BackgroundM, desplb2X, cam.position.y, speedLayer2, 4.0f, dt, w, h);
-
-
-        if (Global::CurrentScene == SCENES::ARCADE) {
-            arcadescn.Render(dt, event, window, render, cam.position);
-
-            Mix_VolumeMusic(86);
-        } else if (Global::CurrentScene == SCENES::MENU) {
-            Mix_VolumeMusic(MIX_MAX_VOLUME);
-            SDL_Rect playsrc = {0, 0, 440, 74};
-            SDL_FRect playdest = {-200 * 1.5, (float)h / 2, 440 * 1.5, 74 * 1.5};
-
-            SDL_Point mousepos;
-
-
-            if (BetterInput::Mouse::onJustPressedwithPosition(event, SDL_BUTTON_LEFT, mousepos)) {
-                SDL_FPoint mousefpos = {(float)mousepos.x, (float)mousepos.y}; 
-                if (SDL_PointInFRect(&mousefpos, &playdest)) {
-                    Global::CurrentScene = SCENES::ARCADE;
-                }
-            }
-
-            SDL_RenderCopyF(render, Assets::UI::Menu::Play, &playsrc, &playdest);
-
-            SDL_Rect logosrc = {0, 0, 190, 143};
-            SDL_FRect logodest = {(w / 2.0f) - 190.0f + 140.0f, (h / 2.0f) - 143.0f - 40.0f, 190.0f * 2, 143.0f * 2};
-            SDL_RenderCopyF(
-                render, 
-                Assets::Logo, 
-                &logosrc, 
-                &logodest
-            );
-
-        }
-
-        SDL_RenderPresent(render);
-    }
+    #endif
 
     UI::Clean();
 

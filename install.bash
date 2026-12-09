@@ -39,7 +39,7 @@ GXXVERSION=$(g++ -dumpfullversion)
 show_header() {
     clear
     echo ""
-    echo -e "${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂ ${WHITE}The Katros 0.21-a lpine ${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂${NULLC}"
+    echo -e "${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂ ${WHITE}The Katros 0.45-a nt ${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂${NULLC}"
     echo -e "g++ version: ${WHITE}$GXXVERSION${NULLC}"
     echo ""
 }
@@ -66,7 +66,7 @@ ${YELLOW}░░${WHITE}▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓${GREEN}█�
 clear
 
 echo ""
-echo -e "${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂ ${WHITE}The Katros 0.21-a lpine ${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂${NULLC}"
+echo -e "${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂ ${WHITE}The Katros 0.45-a nt ${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂${NULLC}"
 
 echo -e "              ┌──┐    ┌──┐              "
 echo -e "                                        "
