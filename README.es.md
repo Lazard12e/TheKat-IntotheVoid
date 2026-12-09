@@ -58,6 +58,7 @@ Es un juego de pixel art inspirado en Nyan Cat: Lost in Space.
 - **Shift Izquierdo**: Detenerse
 - **Posición del Ratón**: Apuntar / Nadar o Volar hacia
 - **Clic Izquierdo**: Disparar
+- **T**: Transformación A.S.K.E.
 
 ---
 
@@ -89,11 +90,11 @@ sudo dnf install SDL2 SDL2_image SDL2_ttf SDL2_mixer
 
 ```bash
 # Clonar el repositorio:
-git clone https://github.com/ACarton12E/TheKat-IntotheVoid
+git clone https://github.com/Lazard12e/TheKat-IntotheVoid
 
 # Y simplemente:
 cd TheKat-IntotheVoid
-bash install.bash
+bash install.bash # Es el compilador; descarga los elementos esenciales necesarios para su funcionamiento, exclusivamente para fines de desarrollo.
 ```
 
 Aparecerán unos cuantos pasos: simplemente síguelos y listo. ¡Ya está compilado!
@@ -104,10 +105,10 @@ Aparecerán unos cuantos pasos: simplemente síguelos y listo. ¡Ya está compil
 
 ### Datos Técnicos
 
-- **Lenguaje**: :hammer: `C++20`
+- **Lenguaje**: :hammer: `C++17`
 - **Librerías utilizadas**: `SDL2 (Mixer, TTF, Image)`
-- **Sistema de construcción**: `bash + g++`
-- **Versión del juego**: `v0.12-a qua`
+- **Sistema de construcción**: `bash + g++, arm-vita-eabi-g++, em++, x86_64-w64-mingw32-g++, gradle`
+- **Versión del juego**: `v0.45-a nt`
 
 ### Requisitos del Sistema
 
@@ -138,9 +139,16 @@ Aparecerán unos cuantos pasos: simplemente síguelos y listo. ¡Ya está compil
 - **CPU**: Allwinner A64 (Quad-Core ARM Cortex-A53 @ 1.15 GHz)
 - **RAM**: 258MB de RAM
 - **GPU**: ARM Mali-400 MP2 @ 400 MHz
-
+  
+**También incluye soporte experimental para PS Vita, así como soporte para jugar en la web.**
 ---
-
+## Dispositivos Verificados
+- **Intel Core Duo (HP dv6500) with MX Linux + Fluxbox**: 60 FPS Estables
+- **Intel Core Duo (HP dv6500) with MX Linux + Budgie**: ~25 FPS
+- **Intel i3-2100, HDD, 8GB RAM, Fedora 45 + GNOME**: 60/75 FPS Estables
+- **Redmi 9A (crDroid/MIUI)**: 60 FPS Estables
+- **Vita3K en Redmi 9A**: min ~45 FPS
+- **Web en Intel Core i3-2100**: 60/75 FPS Estables
 >**¡¡AVISO!!** Los requisitos de los sistemas a parte de PC y Android no fueron verificados, ¡apoyame a saber si funcionan bien!
 
 ¡Gracias por jugar! :)
