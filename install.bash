@@ -87,7 +87,7 @@ echo -e "          ${YELLOW}▒▒▒▒▒${WHITE}▓▓▓▓▓▓▓▓▓�
 echo -e "                                        "
 
 echo ""
-echo -e "g++ version: ${WHITE}$GXXVERSION${NULLC}... ${CIAN}I ${GREEN}have ${RED}4 ${BLUE}pills${NULLC}..."
+echo -e "g++ version: ${WHITE}$GXXVERSION${YELLOW}... ${CIAN}I ${GREEN}have ${RED}5 ${BLUE}pills${NULLC}..."
 echo ""
 
 DEVICE=""
@@ -97,10 +97,11 @@ while true; do
     echo "1) Linux"
     echo "2) Windows"
     echo "3) Android"
+    echo "4) WebAssembly"
     echo ""
     echo -e " ${WHITE}--- Experimentaltal ---${NULLC}"
     echo ""
-    echo "4) PSVita"
+    echo "5) PSVita"
     echo ""
     echo "Choose wisely... or simply select your device :|"
 
@@ -166,6 +167,43 @@ ${NULLC}
             show_header
 
             echo -e " ${BLUE}
+    █████████   █████████
+    █████████   █▓▓▓▓▓▓▓█
+    ███████████████████▓█
+    ███████████████████▓█
+    █████████████████████
+    █████████████████████
+    █░███░█░███░██░░░████
+    ██░███░███░██░███░███
+    ███░█░█░█░███░░░░░███
+    ███░█░█░█░██░█████░██
+    ████░███░███░█████░██
+    █████████████████████
+        ${NULLC}
+"
+
+            echo "WebAssembly? Hmmm, not so bad, you can play on iPhone, Macintosh... Windows Phone?!"
+            if ! command -v em++ >/dev/null 2>&1; then
+                echo "You don't have the Emscripten sdk (emsdk)"
+                exit 1
+            else
+                echo "Ok! You have the Emscripten sdk!"
+                DEVICE="webassembly"
+                ARCHITECTURE="meh"
+                em++ --version
+            fi
+            break
+            ;;
+        *)
+            show_header
+            echo ""
+            echo "Come on! Select one."
+            echo ""
+            ;;
+        5)
+            show_header
+
+            echo -e " ${BLUE}
             ██████▙
             ██▘ ▜██▋
             ██   ▐█▋
@@ -200,12 +238,16 @@ ${NULLC}
     esac
 done
 
-if [ ! "$DEVICE" = "psvita" ]; then
-    echo "Alright! $DEVICE was selected—let's get to work! ...Wait, what architecture are you going to use?"
+if [ ! "$DEVICE" = "psvita" ] && [ ! "$DEVICE" = "webassembly" ]; then
+    echo "Alright! $DEVICE was selected, let's get to work! ...Wait, what architecture are you going to use?"
 fi
 
 while true; do
     if [ "$DEVICE" = "psvita" ]; then
+        break
+    fi
+
+    if [ "$DEVICE" = "webassembly" ]; then
         break
     fi
 
@@ -503,6 +545,35 @@ case "$confirm" in
             if [ ! $RESULT -eq 0 ]; then
                 echo "Oh :( The Compilation was Failed!"
             fi
+        elif [ "$DEVICE" = "webassembly" ]; then
+
+            mkdir -p builder/web/
+            cp src/assets/Images/Other/ico2.ico builder/web/
+            emcc -c src/include/SDL2/SDL_FontCache.c -s USE_SDL=2 -s USE_SDL_TTF=2 -o /tmp/test.o &
+
+            {
+                em++ $(find src -type f -name "*.cpp") builder/web/obj/*.o -O2 -o builder/web/index.html \
+                    -s USE_SDL=2 \
+                    -s USE_SDL_IMAGE=2 \
+                    -s SDL2_IMAGE_FORMATS='["png"]' \
+                    -s USE_SDL_TTF=2 \
+                    -s USE_SDL_MIXER=2 \
+                    -s SDL2_MIXER_FORMATS='["ogg"]' \
+                    -s ALLOW_MEMORY_GROWTH=1 \
+                    --shell-file="shell.html" \
+                    --preload-file src/assets@assets
+            } &
+
+            PID=$!
+            LOADTEXT="Cooking... "
+            show_loading $PID
+
+            wait $PID
+            RESULT=$?
+
+            if [ ! $RESULT -eq 0 ]; then
+                echo "Oh :( The Compilation was Failed!"
+            fi
         fi
 
 
@@ -543,6 +614,10 @@ case "$confirm" in
                 echo "
                     Your vpk was saved in builder/psvita!
                 "
+            elif [ "$DEVICE" = "webassembly" ]; then
+                echo "
+                    Your vpk was saved in builder/web!
+                "
             fi
 
             echo ""
@@ -565,7 +640,7 @@ case "$confirm" in
         ;;
 esac
 
-if [ "$DEVICE" != "psvita" ]; then
+if [ "$DEVICE" != "psvita" ] && [ "$DEVICE" != "webassembly" ]; then
     if [ "$DEVICE" != "android" ]; then
         read -p "Open? [y/N]: " open
     else
