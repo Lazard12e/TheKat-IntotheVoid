@@ -1,0 +1,125 @@
+@font-face {
+    font-family: "EasVHS";
+    src: url("eas-vhs.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Unifont";
+    src: url("UnifontExMono.ttf") format("truetype");
+}
+
+.back {
+    background: linear-gradient(135deg, #fefefe, #7f8197, #dbdbe1);
+    margin: 0;
+}
+
+#head {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 300px;
+    background-image: url(background.png);
+    image-rendering: pixelated;
+    box-shadow: 0px 10px 5px rgba(0, 0, 0, 0.585);
+}
+
+#parallax {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0px;
+    background-image: url(background2.png);
+    filter: drop-shadow(0px 10px 5px rgba(0, 0, 0, 0.585));
+}
+
+#logoContainer {
+    width: 320px;
+    height: auto;
+    margin: 0px auto;
+    padding-top: 20px;
+}
+
+#logo, #logoShadow {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    transition: transform 200ms ease, opacity 200ms ease;
+}
+
+#logoShadow {
+    position: absolute;
+    left: 0px;
+    filter: brightness(0); 
+    opacity: 0.5;          
+    z-index: -1;       
+}
+
+#logoContainer:hover #logo {
+    transform: scale(1.1);
+}
+
+#logoContainer:hover #logoShadow {
+    transform: scale(0.9) translateY(10px);
+    opacity: 0.3; 
+}
+
+#maintenancecont {
+    width: 100%;
+    min-height: 720px;
+    display: flex;
+    flex-direction: column;
+    image-rendering: pixelated;
+    justify-content: center;
+    align-items: center;
+}
+
+#maintenancecont h2 {
+    font-family: "EasVHS", monospace;
+}
+
+#maintenancecont h4 {
+    font-family: "Unifont", monospace;
+}
+
+#gamecont {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+#game {
+    width: 100%;
+    max-width: 800px;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    border-radius: 30px;
+    border: 0;
+}
+
+
+#maintenance {
+    width: 250px;
+    height: auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(0px 10px 0px rgba(0, 0, 0, 0.442));
+}
+
+footer {
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    padding-left: 20px;
+    align-items: flex-end;
+    box-shadow: 0px -10px 5px rgba(0, 0, 0, 0.585);
+    background-image: linear-gradient(rgba(0, 0, 0, 0.454), rgba(0, 0, 0, 0.672)), url("lazard.png");
+}
+
+footer p {
+    color: white;
+    font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+}
