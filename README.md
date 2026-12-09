@@ -58,6 +58,7 @@ It's a pixel art game inspired by Nyan Cat: Lost in Space.
 - **Left Shift**: Stop
 - **Mouse Position**: Aim / Swim or Fly towards
 - **Left Click**: Shoot
+- **T**: A.S.K.E. Transform
 
 ---
 
@@ -89,11 +90,11 @@ sudo dnf install SDL2 SDL2_image SDL2_ttf SDL2_mixer
 
 ```bash
 # Clone the repository:
-git clone https://github.com/ACarton12E/TheKat-IntotheVoid
+git clone https://github.com/Lazard12e/TheKat-IntotheVoid
 
 # And simply:
 cd TheKat-IntotheVoid
-bash install.bash
+bash install.bash # It’s the compiler; it downloads the essentials required for it to function, for development use only.
 ```
 
 A few steps will appear, just follow them, and that's it! It's compiled!
@@ -104,7 +105,7 @@ A few steps will appear, just follow them, and that's it! It's compiled!
 
 ### Technical Data
 
-- **Language**: :hammer: `C++20`
+- **Language**: :hammer: `C++17`
 - **Libraries**: `SDL2 (Mixer, TTF, Image)`
 - **Build System**: `Bash + g++`
 - **Game Version**: `v0.12-a qua`
@@ -139,8 +140,18 @@ A few steps will appear, just follow them, and that's it! It's compiled!
 - **RAM**: 258MB RAM
 - **GPU**: ARM Mali-400 MP2 @ 400 MHz
 
+#### Also includes experimental support for PS Vita, as well as support for playing on the web.
+
 ---
-> **NOTE!!** System requirements for platforms other than PC and Android haven't been verified—help me find out if they work properly!
+## Verified Devices
+- **Intel Core Duo (HP dv6500) with MX Linux + Fluxbox**: 60 FPS Stable
+- **Intel i3-2100, HDD, 8GB RAM, Fedora 45 + Gnome**: 60/75 FPS Stable
+- **Redmi 9A (crdroid/MIUI)**: 60 FPS Stable
+- **Vita3K in Redmi 9A**: min ~45 FPS
+- **Web in Intel Core i3-2100**: 60/75 FPS Stable
+
+---
+> **NOTE!!** System requirements for platforms other than PC and Android haven't been verified, help me find out if they work properly!
 
 Thanks for playing! :)
 
