@@ -108,7 +108,7 @@ A few steps will appear, just follow them, and that's it! It's compiled!
 - **Language**: :hammer: `C++17`
 - **Libraries**: `SDL2 (Mixer, TTF, Image)`
 - **Build System**: `Bash + g++`
-- **Game Version**: `v0.12-a qua`
+- **Game Version**: `v0.45-a nt`
 
 ### System Requirements
 
