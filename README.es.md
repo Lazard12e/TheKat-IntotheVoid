@@ -116,7 +116,7 @@ Aparecerán unos cuantos pasos: simplemente síguelos y listo. ¡Ya está compil
 
 - **CPU**: Intel Core 2 Duo T7300 (2.0 GHz) / AMD Turion 64 X2.
 - **RAM**: 258MB de RAM DDR2
-- **GPU**: iGPU (24MB, OpenGL 2.1)
+- **GPU**: iGPU (64MB, OpenGL 2.1)
 - **Almacenamiento**: 258MB | HDD / CD
 - **SO**: Linux (todas las distribuciones), Windows
 
