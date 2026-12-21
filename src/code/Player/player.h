@@ -61,6 +61,7 @@ class Player {
 
             static ParticleSys* particle;
             static bool isShootingFire;
+            static int currentBullets;
 
             static void Update(float dt, SDL_Window* window, SDL_Event event, SDL_FPoint campos);
             static void Render(SDL_Renderer* render, SDL_FPoint campos);

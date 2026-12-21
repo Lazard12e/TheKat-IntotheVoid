@@ -14,7 +14,7 @@ namespace Assets {
 
     namespace Musics {
         inline Mix_Music* IntotheVoid;
-
+        inline Mix_Music* Menu;
         inline Mix_Music* Burnyan;
     }
 
@@ -23,6 +23,7 @@ namespace Assets {
         inline Mix_Chunk* DamageEnemie;
         inline Mix_Chunk* Explotion;
         inline Mix_Chunk* Katched;
+        inline Mix_Chunk* Aloyched;
     }
 
     namespace PlayerAnim {
@@ -31,9 +32,6 @@ namespace Assets {
         inline SDL_Texture* jump;
         inline SDL_Texture* fall;
         inline SDL_Texture* swim;
-        inline SDL_Texture* flying;
-        inline SDL_Texture* badFlying;
-        inline SDL_Texture* splashFloor;
         inline SDL_Texture* damage;
 
         namespace ASKE {
@@ -47,6 +45,7 @@ namespace Assets {
             inline SDL_Texture* sight;
             inline SDL_Texture* sauceCounter;
             inline SDL_Texture* sauceCounterActive;
+            inline SDL_Texture* bulletCounter;
 
             inline Mix_Chunk* sound;
         }
@@ -89,6 +88,9 @@ namespace Assets {
 
     namespace UI {
 
+        inline SDL_Texture* Panel;
+        inline SDL_Texture* PanelNoScreen;
+
         namespace Game {
             inline SDL_Texture* PanelPoints;
             inline SDL_Texture* PanelMultip;
@@ -111,6 +113,9 @@ namespace Assets {
             inline SDL_Texture* Shop;
             inline SDL_Texture* Quest;
             inline SDL_Texture* Adv;
+
+            inline SDL_Texture* Players;
+            inline SDL_Texture* Conf;
 
             inline SDL_Texture* Quit;
         }

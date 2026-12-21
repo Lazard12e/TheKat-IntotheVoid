@@ -54,6 +54,11 @@ bool ArcadeScene::isMoving(bool Stop, bool onFloor, PlatformType CurrentPlat) {
 
 void ArcadeScene::generate() {
 
+    auto rng = [](int min, int max) {
+        return std::uniform_int_distribution<int>(min, max)(Global::randomWorld);
+    };
+
+
     player.position = {0.0f, 0.0f};
     player.Vel_Y = 0.0f;
     player.lives = 100.0f;
@@ -81,13 +86,13 @@ void ArcadeScene::generate() {
         int anim = 0;
         int ix3 = i + 3;
 
-        if (rand() % 100 < 30) {
-            anim = 0 + (rand() % 8);
+        if (rng(0, 99) < 30) {
+            anim = rng(0, 7);
         } else {
             anim = 0;
         }
 
-        int RowRandi = -5 + (rand() % 11);
+        int RowRandi = rng(-5, 5);
         int RowSepare = RowRandi * 2;
 
         platforms_map[i].Create(
@@ -96,18 +101,18 @@ void ArcadeScene::generate() {
                 (float)RowSepare * 64
             }, 
                 (PlatformType)anim, 
-            3 + (rand() % 8)
+            rng(3, 7)
         );
     }
 
     for (int i = 0; i < collectoon_map.size(); i++) {
         int anim = 0;
-        anim = 0 + (rand() % 13);
+        anim = rng(0, 12);
 
         collectoon_map[i].Create(
             {
                 (float)i * 64,
-                (float)(-16 + (rand() % 32)) * 64
+                (float)(rng(-16, 16)) * 64
             }, 
                 (FoodType)anim,
                 1 + i
@@ -116,36 +121,36 @@ void ArcadeScene::generate() {
 
     for (int i = 0; i < fishoder_entitys.size(); i++) {
 
-        bool activated = ((rand() % 100) < 30);
+        bool activated = (rng(0, 99) < 30);
 
         fishoder_entitys[i].Create(
             {
                 (float)i * 320,
-                (float)(-16 + (rand() % 32)) * 280
+                (float)(rng(-16, 16)) * 280
             }, 
             activated
         );
     };
 
     for (int i = 0; i < shadowner_entitys.size(); i++) {
-        bool activated = ((rand() % 100) < 30);
+        bool activated = (rng(0, 99) < 30);
 
         shadowner_entitys[i].Create(
             {
                 (float)i * 184,
-                (float)(-16 + (rand() % 32)) * 128
+                (float)(rng(-16, 16)) * 128
             }, 
             activated
         );
     }
 
     for (int i = 0; i < spikader_entitys.size(); i++) {
-        bool activated = ((rand() % 100) < 30);
+        bool activated = (rng(0, 99) < 30);
 
         spikader_entitys[i].Create(
             {
                 (float)i * 104,
-                (float)(-16 + (rand() % 32)) * 104
+                (float)(rng(-16, 16)) * 104
             }, 
             activated
         );
@@ -155,12 +160,13 @@ void ArcadeScene::generate() {
         water_map[i].Create(
             {
                 (float)i * 228,
-                (float)(-16 + (rand() % 32)) * 128
+                (float)(rng(-16, 16)) * 128
             }
         );
     }
 }
 
+bool wasAskeMode = false;
 
 void ArcadeScene::Update(float dt, SDL_Event event, SDL_Window *window, SDL_Renderer *render, SDL_FPoint &playerpos, float &WorldSpeed, SDL_FPoint cam, bool &moving) {
     if (BetterInput::Keyboard::onJustPressed(event, SDL_SCANCODE_R)) {
@@ -177,6 +183,15 @@ void ArcadeScene::Update(float dt, SDL_Event event, SDL_Window *window, SDL_Rend
 
     if (player.position.y > 2500) {
         generate();
+    }
+
+    if (player.AskeMode != wasAskeMode) {
+        if (player.AskeMode) {
+            Mix_PlayMusic(Assets::Musics::Burnyan, -1);
+        } else {
+            Mix_PlayMusic(Assets::Musics::IntotheVoid, -1);
+        }
+        wasAskeMode = player.AskeMode;
     }
 
     if (!pause) {

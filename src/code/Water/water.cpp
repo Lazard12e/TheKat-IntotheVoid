@@ -7,10 +7,13 @@ void Water::Create(SDL_FPoint pos) {
 }
 
 void Water::Regenerate() {
+
+    std::uniform_int_distribution<int> RandY(-16, 16);
+    
     timeleftdt = 0;
 
     position = {
-        (float)Global::renderSize.x, (float)(-16 + (rand() % 32)) * 128
+        (float)Global::renderSize.x, (float)(RandY(Global::randomWorld)) * 128
     };
 }
 

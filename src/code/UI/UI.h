@@ -19,10 +19,9 @@ class UI {
         static FC_Font* fontState;
         static FC_Font* fontPoints;
         static FC_Font* fontMultp;
+        static FC_Font* fontBullets;
     public:
         std::string score = "000.000.000";
-        std::string multiplier = "0 X";
-        std::string aloy = "X 0";
 
         static std::string playerStatus;
 
@@ -36,6 +35,11 @@ class UI {
 
         static float pauseAnimTime;
         static int pauseFrame;
+
+        static float durAloyCounter;
+        static float aloyPos;
+        static float aloyAnimTime;
+        static int aloyFrame;
 
         static float statusAnimTime;
 

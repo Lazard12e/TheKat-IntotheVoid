@@ -2,6 +2,7 @@
 #include "../../include/SDL2/SDL_rect.h"
 #include "../../include/SDL2/SDL_render.h"
 #include <cstdlib>
+#include <random>
 #include <vector>
 
 #include "../../assets/download/assets.h"
@@ -30,20 +31,26 @@ void Platform::Create(SDL_FPoint pos, PlatformType type, int sizexn) {
 
 void Platform::Regenerate() {
     
-    sizex = 1 + (rand() % 5);
+    std::uniform_int_distribution<int> sizeDist(1, 5);
+    std::uniform_int_distribution<int> animPer(0, 100);
+    std::uniform_int_distribution<int> animNum(0, 7);
+    std::uniform_int_distribution<int> RowRand(-5, 5);
+    std::uniform_int_distribution<int> velRand(12, 35);
+
+    sizex = sizeDist(Global::randomWorld);
 
     int anim = 0;
 
-    if (rand() % 100 < 30) {
-        anim = 0 + (rand() % 8);
+    if (animPer(Global::randomWorld) < 30) {
+        anim = animNum(Global::randomWorld);
     } else {
         anim = 0;
     }
 
-    int RowRandi = -5 + (rand() % 11);
+    int RowRandi = RowRand(Global::randomWorld);
     int RowSepare = RowRandi * 2;
 
-    velocity = 12 + (rand() % 24);
+    velocity = velRand(Global::randomWorld);
 
     position.x = Global::renderSize.x + (sizex * 64);
     position.y = RowSepare * 64;

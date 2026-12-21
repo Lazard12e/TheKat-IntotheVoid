@@ -10,13 +10,17 @@ void Shadowner::Create(SDL_FPoint pos, bool activated) {
 }
 
 void Shadowner::Regenerate() {
-    active = ((rand() % 100) < 20);
+
+    std::uniform_int_distribution<int> porsAc(0, 99);
+    std::uniform_int_distribution<int> RandY(-16, 16);
+
+    active = (porsAc(Global::randomWorld) < 20);
     timeleftdt = 0;
     attack = true;
     dead = false;
     collide.y = -1000;
     position = {
-        (float)Global::renderSize.x, (float)(-16 + (rand() % 32)) * 128
+        (float)Global::renderSize.x, (float)(RandY(Global::randomWorld)) * 128
     };
 }
 

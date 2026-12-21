@@ -23,6 +23,7 @@ add_library(main SHARED
     ${GAME_ROOT}/code/Water/water.cpp
     ${GAME_ROOT}/include/SDL2/SDL_FontCache.c
     ${GAME_ROOT}/plugins/betterInput/betterInput.cpp
+    ${GAME_ROOT}/plugins/saveData/saveData.cpp
 )
 
 target_include_directories(main PRIVATE 

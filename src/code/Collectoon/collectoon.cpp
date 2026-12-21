@@ -3,6 +3,7 @@
 #include "../../include/SDL2/SDL_rect.h"
 #include "../../include/SDL2/SDL_render.h"
 #include "../../Global.h"
+#include <SDL2/SDL_render.h>
 #include <cmath>
 #include <cstdlib>
 
@@ -12,6 +13,8 @@ SDL_Texture* Collectoon::LoadTexture(CollectoonType ct, FoodType ft) {
     type = ct;
 
     switch (ct) {
+        case CollectoonType::Ammo: return Global::ArmorData::ammo; break;
+        case CollectoonType::Aloy: return Assets::Collectoon::Aloy; break;
         default: switch (ft) {
             case FoodType::Ketchup: return Assets::Collectoon::Food[0]; break;
             case FoodType::Cookie: return Assets::Collectoon::Food[1]; break;
@@ -39,19 +42,40 @@ void Collectoon::Create(SDL_FPoint pos, FoodType ft, int cid) {
 
 void Collectoon::Regenerate() {
 
+    std::uniform_int_distribution<int> animRand(0, 13);
+    std::uniform_int_distribution<int> RandY(-16, 16);
+    std::uniform_int_distribution<int> randAske(0, 99);
+    std::uniform_int_distribution<int> randAloy(0, 99);
+
     Vel_Y = -250;
     timeleftdt = 0; 
     Katched = false;
+    
+    position.y = (RandY(Global::randomWorld)) * 64;
+    if (Global::AskeMode && randAske(Global::randomWorld) > 95) {
+        sprite = LoadTexture(CollectoonType::Ammo, FoodType::Ketchup);
+    } else { 
+        if (randAloy(Global::randomWorld) > 90) sprite = LoadTexture(CollectoonType::Aloy, FoodType::Ketchup);
+        else sprite = LoadTexture(CollectoonType::Food, (FoodType)(animRand(Global::randomWorld)));
+    }
     opacity = 255;
-
-    sprite = LoadTexture(CollectoonType::Food, (FoodType)(0 + (rand() % 13)));
-    position.y = (-16 + (rand() % 32)) * 64;
     position.x = Global::renderSize.x;
 }
 
 void Collectoon::Update(float dt, float WorldSpeed, bool isMoving) {
     if (isMoving) {
         position.x -= WorldSpeed * dt;
+    }
+
+    int w;
+
+    SDL_QueryTexture(sprite, NULL, NULL, &w, NULL);
+
+    int totalFrames = w / 32;
+    if (totalFrames > 0) {
+        currentFrame = (int)(timeleftdt * 12) % totalFrames;
+    } else {
+        currentFrame = 0;
     }
 
 
@@ -78,6 +102,11 @@ void Collectoon::Update(float dt, float WorldSpeed, bool isMoving) {
 }
 
 void Collectoon::Draw(SDL_Renderer *render, SDL_FPoint campoint) {
+
+    SDL_Rect src = {
+        32 * currentFrame, 0, 32, 32, 
+    };
+
     SDL_FRect destin = {
         position.x - campoint.x,
         position.y - campoint.y,
@@ -91,7 +120,7 @@ void Collectoon::Draw(SDL_Renderer *render, SDL_FPoint campoint) {
     SDL_RenderCopyExF(
         render, 
         sprite, 
-        NULL,
+        &src,
         &destin, 
         0, 
         NULL,

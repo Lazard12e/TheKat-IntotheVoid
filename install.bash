@@ -194,12 +194,6 @@ ${NULLC}
             fi
             break
             ;;
-        *)
-            show_header
-            echo ""
-            echo "Come on! Select one."
-            echo ""
-            ;;
         5)
             show_header
 

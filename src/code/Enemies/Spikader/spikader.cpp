@@ -10,10 +10,13 @@ void Spikader::Create(SDL_FPoint pos, bool activated) {
 
 void Spikader::Regenerate() {
 
-    active = ((rand() % 100) < 40);
+    std::uniform_int_distribution<int> porsAc(0, 99);
+    std::uniform_int_distribution<int> RandY(-16, 16);
+
+    active = (porsAc(Global::randomWorld) < 40);
     timeleftdt = 0;
     position.x = Global::renderSize.x;
-    position.y = (float)(-16 + (rand() % 32)) * 104;
+    position.y = (float)(RandY(Global::randomWorld)) * 104;
 }
 
 void Spikader::Update(float dt, float WorldSpeed, bool Moving) {

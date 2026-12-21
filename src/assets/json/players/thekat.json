@@ -19,14 +19,11 @@
     "Animations": {
     	"Normal": {
     	    "Idle": "assets/Images/Kats/The Kat/Idle/idle.png",
-	    "Walk": "assets/Images/Kats/The Kat/Walk/walk.png",
-	    "Jump": "assets/Images/Kats/The Kat/JumpFall/jump.png",
-	    "Fall": "assets/Images/Kats/The Kat/JumpFall/fall.png",
-	    "Swim": "assets/Images/Kats/The Kat/Swim/swim.png",
-	    "Flying": "assets/Images/Kats/The Kat/Flying/flying.png",
-	    "BadFlying": "assets/Images/Kats/The Kat/AHHH!!!!/1.png",
-	    "FloorSplash": "assets/Images/Kats/The Kat/AHHH!!!!/2.png",
-	    "Damage": "assets/Images/Kats/The Kat/Damage/damage.png"
+	    	"Walk": "assets/Images/Kats/The Kat/Walk/walk.png",
+	    	"Jump": "assets/Images/Kats/The Kat/JumpFall/jump.png",
+	    	"Fall": "assets/Images/Kats/The Kat/JumpFall/fall.png",
+	    	"Swim": "assets/Images/Kats/The Kat/Swim/swim.png",
+	    	"Damage": "assets/Images/Kats/The Kat/Damage/damage.png"
     	},
     	"ASKE": {
     	    "Idle": "assets/Images/Kats/The Kat/A.S.K.E/Idle/idle.png",
@@ -36,7 +33,7 @@
     	    "Swim": "assets/Images/Kats/The Kat/A.S.K.E/Swim/swim.png"
     	},
     	"Armors": {
-	    "1": "assets/Images/Kats/The Kat/A.S.K.E/Guns/magnum.png",
+	    	"1": "assets/Images/Kats/The Kat/A.S.K.E/Guns/magnum.png",
     	    "2": "assets/Images/Kats/The Kat/A.S.K.E/Guns/rifle.png",
     	    "3": "assets/Images/Kats/The Kat/A.S.K.E/Guns/shotgun.png",
     	    "4": "assets/Images/Kats/The Kat/A.S.K.E/Guns/tmp.png",
@@ -47,24 +44,28 @@
     "ARMOR_PROPERTYS": {
     	"1": {
     	    "name": "magnum",
-	    "size": 60,
+	    	"size": 60,
     	    "cooldown": 0.5,
-	    "canpress": false,
-	    "sound": "assets/Audio/Sounds/gun.ogg",
+			"bullets": 25,
+	    	"canpress": false,
+			"ammo": "assets/Images/Kats/The Kat/A.S.K.E/Guns/Ammo/magnum.png",
+	    	"sound": "assets/Audio/Sounds/gun.ogg",
     	    "particles": {
     	        "active": false,
     	        "fire": false,
-		"assets": null,
+				"assets": null,
     	        "count": 0
     	    }
     	},
     	
     	"2": {
     	    "name": "rifle",
-	    "size": 120,
+	    	"size": 120,
     	    "cooldown": 1,
-	    "canpress": false,
-	    "sound": "assets/Audio/Sounds/gun.ogg",
+			"bullets": 15,
+	    	"canpress": false,
+			"ammo": "assets/Images/Kats/The Kat/A.S.K.E/Guns/Ammo/rifle.png",
+	    	"sound": "assets/Audio/Sounds/gun.ogg",
     	    "particles": {
     	        "active": false,
     	        "fire": false,
@@ -74,10 +75,12 @@
     	},
     	"3": {
     	    "name": "shotgun",
-	    "size": 300,
+	    	"size": 300,
     	    "cooldown": 2,
-	    "canpress": false,
-	    "sound": "assets/Audio/Sounds/gun.ogg",
+	    	"canpress": false,
+			"bullets": 20,
+			"ammo": "assets/Images/Kats/The Kat/A.S.K.E/Guns/Ammo/shotgun.png",
+	    	"sound": "assets/Audio/Sounds/gun.ogg",
     	    "particles": {
     	        "active": false,
     	        "fire": false,
@@ -87,10 +90,12 @@
     	},
     	"4": {
     	    "name": "TMP",
-	    "size": 60,
-	    "cooldown": 0.07,
-	    "canpress": true,
-	    "sound": "assets/Audio/Sounds/ttmpeg.ogg",
+	    	"size": 60,
+	    	"cooldown": 0.07,
+	    	"canpress": true,
+			"bullets": 500,
+			"ammo": "assets/Images/Kats/The Kat/A.S.K.E/Guns/Ammo/tmp.png",
+	    	"sound": "assets/Audio/Sounds/ttmpeg.ogg",
     	    "particles": {
     	        "active": false,
     	        "assets": null,
@@ -100,15 +105,17 @@
     	},
     	"5": {
     	    "name": "flamethrower",
-	    "size": 200,
+	    	"size": 200,
     	    "cooldown": 0.01,
-	    "canpress": true,
-	    "sound": "assets/Audio/Sounds/flame.ogg",
+	    	"canpress": true,
+			"bullets": 1000,
+			"ammo": "assets/Images/Kats/The Kat/A.S.K.E/Guns/Ammo/querosene.png",
+	    	"sound": "assets/Audio/Sounds/flame.ogg",
     	    "particles": {
     	        "active": true,
     	        "fire": true,
     	        "assets": "assets/Images/Particles/Smoke.png",
-		"count": 200
+				"count": 200
     	    }
     	}
     }

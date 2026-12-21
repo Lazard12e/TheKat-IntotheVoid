@@ -43,8 +43,9 @@ KatchedSauces Player::sauces = {
 bool Player::InputMapping(SDL_Window* window, const SDL_Event &event, TypeMapping type) {
 
     SDL_Point mousepos;
-    int w;
+    int w, h;
     w = Global::renderSize.x;
+    h = Global::renderSize.y;
 
     switch (type) {
         case TypeMapping::Jump: 
@@ -52,8 +53,7 @@ bool Player::InputMapping(SDL_Window* window, const SDL_Event &event, TypeMappin
 
             if (BetterInput::Gamepad::onJustPressed(event, 0, SDL_CONTROLLER_BUTTON_A)) return true;
 
-            if (BetterInput::Mouse::onJustPressedwithPosition(event, SDL_BUTTON_LEFT, mousepos)
-            && mousepos.x >= w / 2) return true;
+            if (BetterInput::Touch::onJustPressedwithPosition(event, mousepos, w, h) && mousepos.x >= w / 2) return true;
 
         break;
 
@@ -62,7 +62,7 @@ bool Player::InputMapping(SDL_Window* window, const SDL_Event &event, TypeMappin
 
             if (BetterInput::Gamepad::onPressed(0, SDL_CONTROLLER_BUTTON_X)) return true;
 
-            if (BetterInput::Mouse::onPressedwithPosition(SDL_BUTTON_LEFT, mousepos)
+            if (BetterInput::Touch::onPressedwithPosition(event, mousepos, w, h)
             && mousepos.x < w / 2) return true;
 
         break;
@@ -263,85 +263,94 @@ void Player::CheckCollide(float dt,
 
     for (Collectoon &collmap : collectoon) {
         if (SDL_HasIntersectionF(&collide, &collmap.collide) && !collmap.Katched) {
-            switch (collmap.foodType) {
-                case FoodType::Ketchup: {
+            switch (collmap.type) {
+                case CollectoonType::Ammo: armors.currentBullets = Global::ArmorData::bullets; break;
+                case CollectoonType::Aloy: Global::data.aloy += 1; break;
+                default: switch (collmap.foodType) {
+                    case FoodType::Ketchup: {
 
-                    sauces.tomato = true;
+                        sauces.tomato = true;
 
-                    points += 500;
-                    multiplierdur = 6;
-                    multiplier += (multiplier == 1 ? 1 : 2);
-                    lives += 5;
-                } break;
-                case FoodType::Cookie: {
-                    points += 100;
-                } break;
-                case FoodType::ToddyCake: {
-                    points += 250;
-                } break;
-                case FoodType::PotatoMcMaco: {
-                    points += 200;
-                } break;
-                case FoodType::Hamburgo: {
-                    points += 400;
-                } break;
-                case FoodType::UghFish: {
-                    points -= 200;
-                    multiplier -= 1;
-                } break;
-                case FoodType::Brocolee: {
-                    points += 450;
-                } break;
-                case FoodType::ChocoMcMaco: {
-                    points += 128;
-                } break;
-                case FoodType::HawaianPizza: {
-                    points += 560;
-                } break;
-                case FoodType::BismolOtpep: {
-                    points += 680;
-                    lives += 3;
-                } break;
-                case FoodType::Mayo: {
+                        points += 500;
+                        multiplierdur = 6;
+                        multiplier += (multiplier == 1 ? 1 : 2);
+                        lives += 5;
+                    } break;
+                    case FoodType::Cookie: {
+                        points += 100;
+                    } break;
+                    case FoodType::ToddyCake: {
+                        points += 250;
+                    } break;
+                    case FoodType::PotatoMcMaco: {
+                        points += 200;
+                    } break;
+                    case FoodType::Hamburgo: {
+                        points += 400;
+                    } break;
+                    case FoodType::UghFish: {
+                        points -= 200;
+                        multiplier -= 1;
+                    } break;
+                    case FoodType::Brocolee: {
+                        points += 450;
+                    } break;
+                    case FoodType::ChocoMcMaco: {
+                        points += 128;
+                    } break;
+                    case FoodType::HawaianPizza: {
+                        points += 560;
+                    } break;
+                    case FoodType::BismolOtpep: {
+                        points += 680;
+                        lives += 3;
+                    } break;
+                    case FoodType::Mayo: {
 
-                    if (sauces.tomato) sauces.mayo = true; else
-                    { sauces.tomato = false; sauces.mayo = false; };
+                        if (sauces.tomato) sauces.mayo = true; else
+                        { sauces.tomato = false; sauces.mayo = false; };
 
-                    points += 200;
-                    multiplierdur = 6;
-                    multiplier += (multiplier == 1 ? 3 : 4);
-                    lives += 5;
-                } break;
-                case FoodType::Guacamole: {
+                        points += 200;
+                        multiplierdur = 6;
+                        multiplier += (multiplier == 1 ? 3 : 4);
+                        lives += 5;
+                    } break;
+                    case FoodType::Guacamole: {
 
-                    if (sauces.mayo) sauces.guacamole = true; else
-                    {
-                        sauces.tomato = false ; sauces.mayo = false, sauces.guacamole = false;
+                        if (sauces.mayo) sauces.guacamole = true; else
+                        {
+                            sauces.tomato = false ; sauces.mayo = false, sauces.guacamole = false;
 
-                    };
+                        };
 
-                    points += 200;
-                    multiplierdur = 6;
-                    multiplier += (multiplier == 1 ? 5 : 6);
-                    lives += 10;
-                } break;
-                case FoodType::Kerozink: {
+                        points += 200;
+                        multiplierdur = 6;
+                        multiplier += (multiplier == 1 ? 5 : 6);
+                        lives += 10;
+                    } break;
+                    case FoodType::Kerozink: {
 
-                    if (sauces.guacamole) sauces.kerozink = true; else
-                    {
-                        sauces.tomato = false ; sauces.mayo = false, sauces.guacamole = false; sauces.kerozink = false;
+                        if (sauces.guacamole) sauces.kerozink = true; else
+                        {
+                            sauces.tomato = false ; sauces.mayo = false, sauces.guacamole = false; sauces.kerozink = false;
 
-                    };
+                        };
 
-                    points += 200;
-                    multiplierdur = 6;
-                    multiplier += (multiplier == 1 ? 7 : 8);
-                    lives += 15;
-                } break;
+                        points += 200;
+                        multiplierdur = 6;
+                        multiplier += (multiplier == 1 ? 7 : 8);
+                        lives += 15;
+                    } break;
+                }
             }
 
-            Mix_VolumeChunk(Assets::Sounds::Katched, 40);
-            Mix_PlayChannel(-1, Assets::Sounds::Katched, 0);
+            if (collmap.type == CollectoonType::Aloy) {
+                Mix_VolumeChunk(Assets::Sounds::Aloyched, 40);
+                Mix_PlayChannel(-1, Assets::Sounds::Aloyched, 0);
+            } else {
+                Mix_VolumeChunk(Assets::Sounds::Katched, 40);
+                Mix_PlayChannel(-1, Assets::Sounds::Katched, 0);
+            }
 
             collmap.Katched = true;
         }
@@ -409,9 +418,20 @@ void Player::Update(float dt, SDL_Window* window, SDL_Event event, bool isMoving
         multiplier = 1;
     }
 
+    if (AskeMode) {
+        sauces.tomato = false;
+        sauces.mayo = false;
+        sauces.guacamole = false;
+        sauces.kerozink = false;
+    }
+
+    Global::AskeMode = AskeMode;
+
     if (BetterInput::Keyboard::onJustPressed(event, SDL_SCANCODE_T) && sauces.kerozink) {
         AskeMode = true;
-        askedur = 50.0f;
+        askedur = 54.0f;
+
+        Player::ArmorHand::currentBullets = Global::ArmorData::bullets;
 
         UI::opacityflash = 255.0f;
         UI::negativeflash = 0.0f;
@@ -539,7 +559,7 @@ void Player::Functions::ActionsAndStuffs(float dt, SDL_Window* window, SDL_Event
         wasAttacked = false;
     }
 
-
+    if (points > Global::data.Score) Global::data.Score = points;
 
     if (AskeMode) {
         SizeSprite = {150, 180};
@@ -555,17 +575,30 @@ void Player::Functions::ActionsAndStuffs(float dt, SDL_Window* window, SDL_Event
             position.y += Vel_Y * dt;
         }
 
-        if (InputMapping(window, event, TypeMapping::Jump) && jumpLeft > 0) {
-            rotation = 0.0f;
-            Vel_Y = -280.0f;
-            isOnFloor = false;
-            jumpLeft--;
-        }
-
-        if (canStop) {
-            stop = InputMapping(window, event, TypeMapping::Stop);
-        } else if (!canStop) {
+        static const bool isAndroid = (std::string(SDL_GetPlatform()) == "Android");
+        bool autoMove = isAndroid && AskeMode;
+        
+        if (autoMove) {
+            if (Vel_Y > 20.0f && jumpLeft > 0) {
+                rotation = 0.0f;
+                Vel_Y = -280.0f;
+                isOnFloor = false;
+                jumpLeft--;
+            }
             stop = false;
+        } else {
+            if (InputMapping(window, event, TypeMapping::Jump) && jumpLeft > 0) {
+                rotation = 0.0f;
+                Vel_Y = -280.0f;
+                isOnFloor = false;
+                jumpLeft--;
+            }
+
+            if (canStop) {
+                stop = InputMapping(window, event, TypeMapping::Stop);
+            } else if (!canStop) {
+                stop = false;
+            }
         }
 
     } else {
@@ -652,6 +685,7 @@ float Player::ArmorHand::rotation = 0.0f;
 SDL_FPoint Player::ArmorHand::position = {0.0f, 0.0f};
 ParticleSys* Player::ArmorHand::particle = nullptr;
 bool Player::ArmorHand::isShootingFire = false;
+int Player::ArmorHand::currentBullets = Global::ArmorData::bullets;
 
 void Player::ArmorHand::Update(
     float dt, SDL_Window* window,
@@ -678,7 +712,7 @@ void Player::ArmorHand::Update(
         Player::ArmorHand::particle->update();
     }
 
-    if (Global::CurrentArmor == 5) {
+    if (Global::ArmorData::Particles::fire && Player::ArmorHand::currentBullets > 0) {
         if (BetterInput::Mouse::onPressed(SDL_BUTTON_LEFT)) {
 
             for (int i = 0; i < 3; i++) {
@@ -730,6 +764,10 @@ void Player::ArmorHand::Shoot(
     std::vector<Platform> &plats,
     SDL_Window* window
 ) {
+    if (Player::ArmorHand::currentBullets <= 0) return;
+
+    Player::ArmorHand::currentBullets -= 1;
+
     if (!Global::ArmorData::Particles::fire) {
 
         Mix_PlayChannel(-1, Assets::PlayerAnim::ASKE::sound, 0);
@@ -738,7 +776,7 @@ void Player::ArmorHand::Shoot(
         UI::negativeflash = 50;
         UI::opacityflash = 50;
 
-
+        
 
         for ( Fishoder &fish : fishs ) {
             if (SDL_HasIntersectionF(&collideS, &fish.collide) && (!fish.dead && fish.active)) {

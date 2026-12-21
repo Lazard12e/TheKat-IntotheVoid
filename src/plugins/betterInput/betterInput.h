@@ -1,10 +1,19 @@
 #pragma once
 #include "../include/SDL2/SDL_events.h"
 #include "../include/SDL2/SDL_gamecontroller.h"
+#include <vector>
 
 enum class swipeDir {
     Right, Up, Down, Left
 };
+
+struct FingerContext {
+    SDL_FingerID id;
+    SDL_Point pos;
+    bool justPressed;
+    bool justRelease;
+};
+
 
 class BetterInput {
 public:
@@ -31,6 +40,11 @@ public:
 
     class Touch {
     public:
+
+        static void handleEvent(const SDL_Event& event, int screenW, int screenH);
+        static const std::vector<FingerContext>& getFingers();
+        static const FingerContext* getFingerById(SDL_FingerID id);
+
         static bool onJustPressed(const SDL_Event& event);
         static bool onJustPressedwithPosition(const SDL_Event& event, SDL_Point &touchpos, int screenW, int screenH);
         static bool onPressed(const SDL_Event& event);

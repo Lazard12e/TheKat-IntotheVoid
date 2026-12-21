@@ -10,15 +10,20 @@ void Fishoder::Create(SDL_FPoint pos, bool activated) {
 } 
 
 void Fishoder::Regenerate() {
+
+    std::uniform_int_distribution<int> porsAc(0, 99);
+    std::uniform_int_distribution<int> porsVel(0, 99);
+    std::uniform_int_distribution<int> RandY(-16, 16);
+
     timeleftdt = 0;
-    active = ((rand() % 100) < 20);
-    velocity = ((rand() % 100) < 70) ? 120 : 250;
+    active = (porsAc(Global::randomWorld) < 20);
+    velocity = (porsVel(Global::randomWorld) < 70) ? 120 : 250;
     collide.y = -1000;
     dead = false;
     velocityY = -velocity;
     rotation = 0; 
     position = {
-        (float)Global::renderSize.x, (float)(-16 + (rand() % 32)) * 280
+        (float)Global::renderSize.x, (float)(RandY(Global::randomWorld)) * 280
     };
 }
 

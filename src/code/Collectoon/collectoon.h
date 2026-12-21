@@ -6,7 +6,7 @@
 #include "../../include/SDL2/SDL_stdinc.h"
 
 enum class CollectoonType {
-    Food, Disk, Aloy, Power
+    Food, Disk, Aloy, Power, Ammo
 };
 
 enum class FoodType {
@@ -23,6 +23,7 @@ class Collectoon {
         SDL_FPoint position;
         CollectoonType type;
         FoodType foodType;
+        int currentFrame = 0;
         int id = 0;
         SDL_FRect collide = {0, 0, 32, 32};
         bool Katched = false;

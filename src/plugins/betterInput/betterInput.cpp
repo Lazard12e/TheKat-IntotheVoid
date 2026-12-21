@@ -1,14 +1,14 @@
 #include "betterInput.h"
+#include "../../include/SDL2/SDL_touch.h"
+#include <algorithm>
 #include <cstring>
 #include <cmath>
-
+#include <vector>
 
 static Uint8 prev_keystate[SDL_NUM_SCANCODES] = {0};
 static bool keystate_init = false;
 static Uint32 prev_mousestate = 0;
-static bool touch_is_down = false;
-static SDL_Point last_touch_pos = {0, 0};
-
+std::vector<FingerContext> active_fingers;
 
 static Uint8 curr_pad[SDL_CONTROLLER_BUTTON_MAX] = {0};
 static Uint8 prev_pad[SDL_CONTROLLER_BUTTON_MAX] = {0};
@@ -20,9 +20,17 @@ static SDL_Point curr_mouse_pos = {0, 0};
 void BetterInput::update() {
     std::memcpy(prev_pad, curr_pad, sizeof(curr_pad));
     prev_mouse = curr_mouse;
-
-
     curr_mouse = SDL_GetMouseState(&curr_mouse_pos.x, &curr_mouse_pos.y);
+
+    active_fingers.erase(
+        std::remove_if(active_fingers.begin(), active_fingers.end(),
+            [](const FingerContext& f) { return f.justRelease; }),
+        active_fingers.end()
+    );
+
+    for (auto& f : active_fingers) {
+        f.justPressed = false;
+    }
 
     SDL_GameController* pad = SDL_GameControllerFromInstanceID(0);
     if (pad != nullptr) {
@@ -156,62 +164,90 @@ bool BetterInput::Mouse::onSwipe(const SDL_Event& event, Uint8 button, swipeDir 
 }
 
 // --- Touch ---
-static void updateTouchState(const SDL_Event& event, int screenW, int screenH) {
-    bool validTouch = true;
+void BetterInput::Touch::handleEvent(const SDL_Event& event, int screenW, int screenH) {
 #ifdef __vita__
-    if (event.tfinger.touchId != 0) validTouch = false;
+    if (event.tfinger.touchId != 0) return;
 #endif
 
-    if (!validTouch) return;
+    if (event.type == SDL_FINGERDOWN) {
+        int x = static_cast<int>(event.tfinger.x * screenW);
+        int y = static_cast<int>(event.tfinger.y * screenH);
 
-    if (event.type == SDL_FINGERDOWN || event.type == SDL_FINGERMOTION) {
-        touch_is_down = true;
-        last_touch_pos.x = static_cast<int>(event.tfinger.x * screenW);
-        last_touch_pos.y = static_cast<int>(event.tfinger.y * screenH);
-    } else if (event.type == SDL_FINGERUP) {
-        touch_is_down = false;
-        last_touch_pos.x = static_cast<int>(event.tfinger.x * screenW);
-        last_touch_pos.y = static_cast<int>(event.tfinger.y * screenH);
+        for (auto& f : active_fingers) {
+            if (f.id == event.tfinger.fingerId) {
+                f.pos = {x, y};
+                f.justPressed = true;
+                f.justRelease = false;
+                return;
+            }
+        }
+        active_fingers.push_back({event.tfinger.fingerId, {x, y}, true, false});
+    }
+    else if (event.type == SDL_FINGERMOTION) {
+        for (auto& f : active_fingers) {
+            if (f.id == event.tfinger.fingerId) {
+                f.pos.x = static_cast<int>(event.tfinger.x * screenW);
+                f.pos.y = static_cast<int>(event.tfinger.y * screenH);
+                break;
+            }
+        }
+    }
+    else if (event.type == SDL_FINGERUP) {
+        for (auto& f : active_fingers) {
+            if (f.id == event.tfinger.fingerId) {
+                f.pos.x = static_cast<int>(event.tfinger.x * screenW);
+                f.pos.y = static_cast<int>(event.tfinger.y * screenH);
+                f.justRelease = true;
+                break;
+            }
+        }
     }
 }
 
-bool BetterInput::Touch::onJustPressed(const SDL_Event &event) {
-#ifdef __vita__
-    if (event.tfinger.touchId != 0) return false;
-#endif
-    if (event.type == SDL_FINGERDOWN) {
-        touch_is_down = true;
-        return true;
+const std::vector<FingerContext>& BetterInput::Touch::getFingers() {
+    return active_fingers;
+}
+
+const FingerContext* BetterInput::Touch::getFingerById(SDL_FingerID id) {
+    for (const auto& f : active_fingers) {
+        if (f.id == id && !f.justRelease) {
+            return &f;
+        }
     }
+    return nullptr;
+}
+
+
+bool BetterInput::Touch::onJustPressed(const SDL_Event &event) {
+    for (const auto& f : active_fingers)
+    if (f.justPressed) return true;
+
     return false;
 }
 
 bool BetterInput::Touch::onJustPressedwithPosition(const SDL_Event &event, SDL_Point &touchpos, int screenW, int screenH) {
-    updateTouchState(event, screenW, screenH);
-#ifdef __vita__
-    if (event.tfinger.touchId != 0) return false;
-#endif
-    if (event.type == SDL_FINGERDOWN) {
-        touchpos = last_touch_pos;
-        return true;
+    for (const auto& f : active_fingers) {
+        if (f.justPressed) {
+            touchpos = f.pos;
+            return true;
+        }
     }
     return false;
 }
 
 bool BetterInput::Touch::onPressed(const SDL_Event &event) {
-#ifdef __vita__
-    if (event.tfinger.touchId != 0) return touch_is_down;
-#endif
-    if (event.type == SDL_FINGERDOWN) touch_is_down = true;
-    if (event.type == SDL_FINGERUP)   touch_is_down = false;
-    return touch_is_down;
+    for (const auto& f : active_fingers) {
+        if (!f.justRelease) return true;
+    }
+    return false;
 }
 
 bool BetterInput::Touch::onPressedwithPosition(const SDL_Event &event, SDL_Point &touchpos, int screenW, int screenH) {
-    updateTouchState(event, screenW, screenH);
-    if (touch_is_down) {
-        touchpos = last_touch_pos;
-        return true;
+    for (const auto& f : active_fingers) {
+        if (!f.justRelease) {
+            touchpos = f.pos;
+            return true;
+        }
     }
     return false;
 }
@@ -220,12 +256,10 @@ bool BetterInput::Touch::onRelease(const SDL_Event &event) {
 #ifdef __vita__
     if (event.tfinger.touchId != 0) return false;
 #endif
-    if (event.type == SDL_FINGERUP) {
-        touch_is_down = false;
-        return true;
-    }
-    return false;
+    return event.type == SDL_FINGERUP;
 }
+
+SDL_Point touchpos;
 
 bool BetterInput::Touch::onSwipe(const SDL_Event& event, swipeDir swipe, int screenW, int screenH) {
     static SDL_Point start[4] = { {0, 0}, {0, 0}, {0, 0}, {0, 0} };
@@ -236,10 +270,12 @@ bool BetterInput::Touch::onSwipe(const SDL_Event& event, swipeDir swipe, int scr
 #endif
 
     int dirIdx = static_cast<int>(swipe);
-    updateTouchState(event, screenW, screenH);
+
+    touchpos.x = static_cast<int>(event.tfinger.x * screenW);
+    touchpos.y = static_cast<int>(event.tfinger.y * screenH);
 
     if (event.type == SDL_FINGERDOWN && !isSwiping[dirIdx]) {
-        start[dirIdx] = last_touch_pos;
+        start[dirIdx] = touchpos;
         isSwiping[dirIdx] = true;
         return false;
     }
@@ -247,8 +283,8 @@ bool BetterInput::Touch::onSwipe(const SDL_Event& event, swipeDir swipe, int scr
     if (event.type == SDL_FINGERUP && isSwiping[dirIdx]) {
         isSwiping[dirIdx] = false;
 
-        int dx = last_touch_pos.x - start[dirIdx].x;
-        int dy = last_touch_pos.y - start[dirIdx].y;
+        int dx = touchpos.x - start[dirIdx].x;
+        int dy = touchpos.y - start[dirIdx].y;
         int minDistance = 50;
 
         if (std::abs(dx) > std::abs(dy)) {

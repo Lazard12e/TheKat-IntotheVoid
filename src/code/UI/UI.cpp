@@ -2,6 +2,8 @@
 #include "../../plugins/betterInput/betterInput.h"
 #include "../../plugins/easing/Easing.h"
 #include "../../Global.h"
+#include <string>
+#include "../../plugins/ninePatcher/ninePatcher.h"
 
 std::string UI::playerStatus = "Normal";
 float UI::timeleftdt = 0;
@@ -32,21 +34,31 @@ char* format(float value) {
 int UI::sauce = 0;
 float UI::saucePos = -10000.0f;
 float UI::multPos = 15.0f;
+float UI::aloyPos = -10000.0f;
+float UI::durAloyCounter = 0.0f;
+int UI::aloyFrame = 0;
 int UI::pauseFrame = 0;
 
 FC_Font* UI::fontState = nullptr;
 FC_Font* UI::fontPoints = nullptr;
 FC_Font* UI::fontMultp = nullptr;
+FC_Font* UI::fontBullets = nullptr;
 
 float UI::sauceAnimTime = 0.0f;
 float UI::multpAnimTime = 0.0f;
 float UI::pauseAnimTime = 0.0f;
-float UI::statusAnimTime = 0.0F;
+float UI::statusAnimTime = 0.0f;
+float UI::aloyAnimTime = 0.0f;
+
+NinePatch aloyCont;
 
 void UI::Preload(SDL_Renderer *render) {
     Clean();
 
+    aloyCont.Init(Assets::UI::Panel, 42, 42, 42, 42);
+
     SDL_Color white = {255, 255, 255, 255};
+    SDL_Color green = {0, 175, 0, 255};
 
     fontState = FC_CreateFont();
     FC_SetLoadingString(fontState, "NormalOuchFisheatedDedASKE M#3!:().Δ");
@@ -59,7 +71,14 @@ void UI::Preload(SDL_Renderer *render) {
     fontMultp = FC_CreateFont();
     FC_SetLoadingString(fontMultp, "0123456789");
     FC_LoadFont(fontMultp, render, Assets::UI::Fonts::eas_analog.c_str(), 32, white, TTF_STYLE_NORMAL);
+
+    fontBullets = FC_CreateFont();
+    FC_SetLoadingString(fontBullets, "0123456789");
+    FC_LoadFont(fontBullets, render, Assets::UI::Fonts::monogram_ext.c_str(), 64, green, TTF_STYLE_NORMAL);
 }
+
+SDL_Point mousepos;
+float currentAloy = 0.0f;
 
 void UI::Renderize(
     float dt,
@@ -86,6 +105,12 @@ void UI::Renderize(
     EasingFunc<Ease::Linear> eps;
     eps.duration(0.3f);
     eps.scale(1.0f);
+
+    EasingFunc<Ease::Linear> ealy;
+    ealy.duration(0.5f);
+    ealy.scale(1.0f);
+
+    SDL_Color green = {0, 175, 0, 255};
 
     int livesframe = (lives * 8) / 100;
 
@@ -126,6 +151,32 @@ void UI::Renderize(
         FC_DrawColor(fontMultp, render, static_cast<float>(windoww - 125), multPos + 35.0f, multColor, "%.0f", std::floor(player->multiplier));
     }
 
+    // Aloy Counter
+
+    if (Global::data.aloy > currentAloy) {
+        durAloyCounter = 3.0f;
+        currentAloy = Global::data.aloy;
+    }
+
+    if (durAloyCounter > 0.0f) durAloyCounter -= dt;
+
+    if (durAloyCounter > 0.0f) {
+        aloyAnimTime += dt;
+        if (aloyAnimTime > 0.5f) aloyAnimTime = 0.5f;
+    } else {
+        aloyAnimTime -= dt;
+        if (aloyAnimTime < 0.0f) aloyAnimTime = 0.0f;
+    }
+
+    float progressaly = ealy.get(aloyAnimTime);
+
+    aloyPos = -300 + (20 - -300) * progressaly; 
+
+    aloyCont.Draw(render, aloyPos - 230, 225, 350, 92);
+
+    SDL_Color aloycolor = {255, 255, 255, 255};
+    FC_DrawColor(fontMultp, render, aloyPos + 25, 240, aloycolor, std::string("X " + std::to_string(Global::data.aloy)).c_str());
+
     // Sauce Roulete
 
     if (player->sauces.tomato && player->sauces.mayo && player->sauces.guacamole && player->sauces.kerozink) {
@@ -140,7 +191,7 @@ void UI::Renderize(
         sauce = 0;
     }
 
-    if (sauce == 0) {
+    if (sauce == 0 && !player->AskeMode) {
         sauceAnimTime -= dt;
         if (sauceAnimTime < 0.0f) sauceAnimTime = 0.0f;
     } else {
@@ -155,22 +206,55 @@ void UI::Renderize(
 
     saucePos = hiddenscY + (shownscY - hiddenscY) * progresssc;
 
-    int animsauce = (int)(timeleftdt * 12) % 5;
+
+    int animsauce = (int)(timeleftdt * 12) % (player->AskeMode ? 10 : 5);
+        
 
     SDL_FRect destsc =  {
         (float)(windoww - 264), saucePos,
         110 * 2, 113 * 2
     };
 
+    SDL_GetMouseState(&mousepos.x, &mousepos.y);
+    SDL_FPoint mouseposF = {(float)mousepos.x, (float)mousepos.y};
+
+    if (SDL_PointInFRect(&mouseposF, &destsc)) {
+        if (BetterInput::Mouse::onJustPressed(event, SDL_BUTTON_LEFT) && sauce >= 4) {
+            player->AskeMode = true;
+            player->askedur = 54.0f;
+
+            Player::ArmorHand::currentBullets = Global::ArmorData::bullets;
+
+            opacityflash = 255.0f;
+            negativeflash = 0.0f;
+
+            player->sauces.tomato = false;
+            player->sauces.mayo = false;
+            player->sauces.guacamole = false;
+            player->sauces.kerozink = false;
+        }
+    }
+
     if (sauce < 4) {
 
-        SDL_Rect srcsc = {
-            110 * sauce, 0,
-            110, 113
-        };
+        if (!player->AskeMode) {
+            SDL_Rect srcsc = {
+                110 * sauce, 0,
+                110, 113
+            };
 
-        SDL_RenderCopyF(render, Assets::PlayerAnim::ASKE::sauceCounter, &srcsc, &destsc);
+            SDL_RenderCopyF(render, Assets::PlayerAnim::ASKE::sauceCounter, &srcsc, &destsc);
+        } else {
+            SDL_Rect srcsc = {
+                110 * animsauce, 0,
+                110, 113
+            };
+
+            SDL_RenderCopyF(render, Assets::PlayerAnim::ASKE::bulletCounter, &srcsc, &destsc);
+            FC_DrawColor(fontBullets, render, (float)(windoww - 200), saucePos + 128, green, std::to_string(player->armors.currentBullets).c_str());
+        }
     } else {
+
 
         SDL_Rect srcsc = {
             110 * animsauce, 0,
@@ -276,7 +360,7 @@ void UI::Renderize(
             } else {
                 durvalue = 0;
                 if (player->AskeMode) {
-                    durvalue = (player->askedur * 8) / 50;
+                    durvalue = (player->askedur * 8) / 54;
                     playerStatus = "A.S.K.E. M#Δ3!!";
                 } else {
                     playerStatus = "Normal";
@@ -358,4 +442,5 @@ void UI::Clean() {
     if (fontState)  { FC_FreeFont(fontState);  fontState = nullptr; }
     if (fontPoints) { FC_FreeFont(fontPoints); fontPoints = nullptr; }
     if (fontMultp)  { FC_FreeFont(fontMultp);  fontMultp = nullptr; }
+    if (fontBullets)  { FC_FreeFont(fontBullets);  fontBullets = nullptr; }
 }
