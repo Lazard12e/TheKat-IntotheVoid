@@ -39,7 +39,7 @@ GXXVERSION=$(g++ -dumpfullversion)
 show_header() {
     clear
     echo ""
-    echo -e "${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂ ${WHITE}The Katros 0.45-a nt ${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂${NULLC}"
+    echo -e "${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂ ${WHITE}The Katros 0.70-b ruh ${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂${NULLC}"
     echo -e "g++ version: ${WHITE}$GXXVERSION${NULLC}"
     echo ""
 }
@@ -66,7 +66,7 @@ ${YELLOW}░░${WHITE}▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓${GREEN}█�
 clear
 
 echo ""
-echo -e "${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂ ${WHITE}The Katros 0.45-a nt ${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂${NULLC}"
+echo -e "${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂ ${WHITE}The Katros 0.70-b ruh ${CIAN}⊃⊰⊰──∼∼∼──⊱⊱⊂${NULLC}"
 
 echo -e "              ┌──┐    ┌──┐              "
 echo -e "                                        "
@@ -539,14 +539,16 @@ case "$confirm" in
             if [ ! $RESULT -eq 0 ]; then
                 echo "Oh :( The Compilation was Failed!"
             fi
+
         elif [ "$DEVICE" = "webassembly" ]; then
-
-            mkdir -p builder/web/
+            mkdir -p builder/web/obj
             cp src/assets/Images/Other/ico2.ico builder/web/
-            emcc -c src/include/SDL2/SDL_FontCache.c -s USE_SDL=2 -s USE_SDL_TTF=2 -o /tmp/test.o &
-
             {
-                em++ $(find src -type f -name "*.cpp") builder/web/obj/*.o -O2 -o builder/web/index.html \
+                emcc -c src/include/SDL2/SDL_FontCache.c \
+                    -s USE_SDL=2 -s USE_SDL_TTF=2 \
+                    -o builder/web/obj/SDL_FontCache.o && \
+                em++ $(find src -type f -name "*.cpp") builder/web/obj/*.o -O2 \
+                    -o builder/web/index.html \
                     -s USE_SDL=2 \
                     -s USE_SDL_IMAGE=2 \
                     -s SDL2_IMAGE_FORMATS='["png"]' \
@@ -594,10 +596,10 @@ case "$confirm" in
             elif [ "$DEVICE" = "windows" ]; then
                 echo "
                     HOLD ON A SEC!!! It's recommended to convert your build into a 
-                    ZIP file to make distribution easier—though if you're keeping 
+                    ZIP file to make distribution easier, though if you're keeping 
                     it local, then no worries. But if you *do* want to distribute 
                     that .exe, you might want to package it up... or wait, I can 
-                                convert it to a ZIP for you—want me to? 
+                                convert it to a ZIP for you, want me to? 
                            (I might not have actually done it yet, heh heh).
                 "
             elif [ "$DEVICE" = "android" ]; then
@@ -610,7 +612,7 @@ case "$confirm" in
                 "
             elif [ "$DEVICE" = "webassembly" ]; then
                 echo "
-                    Your vpk was saved in builder/web!
+                    Your html was saved in builder/web!
                 "
             fi
 

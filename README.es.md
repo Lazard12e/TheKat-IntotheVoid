@@ -1,6 +1,8 @@
-# The Kat: Into the Void!
+<img title="" src="./src/assets/Images/Other/logo.png" alt="car" data-align="center" width="434">
 
-<img title="" src="./src/assets/Images/Other/Car.png" alt="Caratula" width="402" data-align="center">
+---
+
+<img title="" src="./src/assets/Images/Other/car.png" alt="car" data-align="center" width="434">
 
 > Idioma por defecto: [English](./README.md) | **Español**
 
@@ -108,7 +110,7 @@ Aparecerán unos cuantos pasos: simplemente síguelos y listo. ¡Ya está compil
 - **Lenguaje**: :hammer: `C++17`
 - **Librerías utilizadas**: `SDL2 (Mixer, TTF, Image)`
 - **Sistema de construcción**: `bash + g++, arm-vita-eabi-g++, em++, x86_64-w64-mingw32-g++, gradle`
-- **Versión del juego**: `v0.45-a nt`
+- **Versión del juego**: `v0.70-b ruh`
 
 ### Requisitos del Sistema
 
