@@ -25,12 +25,12 @@
             max-height: 100%;
             width: auto;
             height: auto;
-            image-rendering: pixelated;
+            aspect-ratio: 16 / 9;
         }
     </style>
 </head>
 <body>
-    <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+    <canvas id="canvas" width="1280" height="720" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
     <script>
         var Module = {
             canvas: (function() {

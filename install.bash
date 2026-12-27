@@ -547,7 +547,7 @@ case "$confirm" in
                 emcc -c src/include/SDL2/SDL_FontCache.c \
                     -s USE_SDL=2 -s USE_SDL_TTF=2 \
                     -o builder/web/obj/SDL_FontCache.o && \
-                em++ $(find src -type f -name "*.cpp") builder/web/obj/*.o -O2 \
+                em++ -g $(find src -type f -name "*.cpp") builder/web/obj/*.o -O2 \
                     -o builder/web/index.html \
                     -s USE_SDL=2 \
                     -s USE_SDL_IMAGE=2 \

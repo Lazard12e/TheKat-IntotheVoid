@@ -392,6 +392,8 @@ int main(int argc, char **argv) {
 
     #ifdef __ANDROID__
         flags = SDL_WINDOW_SHOWN | SDL_WINDOW_FULLSCREEN;
+    #elif __EMSCRIPTEN__
+        flags = SDL_WINDOW_SHOWN;
     #else
         flags = SDL_WINDOW_SHOWN | SDL_WINDOW_FULLSCREEN;
     #endif
@@ -414,6 +416,9 @@ int main(int argc, char **argv) {
         SDL_RenderSetLogicalSize(render, 960, 544);
     #endif
 
+    #ifdef __EMSCRIPTEN__ 
+        SDL_RenderSetLogicalSize(render, 1280, 720);
+    #endif
 
     if (TTF_Init() == -1) {
         SDL_Log("Oh, the Font! Uhhh %s", TTF_GetError());
