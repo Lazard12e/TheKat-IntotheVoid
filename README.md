@@ -142,7 +142,7 @@ A few steps will appear, just follow them, and that's it! It's compiled!
 - **RAM**: 258MB RAM
 - **GPU**: ARM Mali-400 MP2 @ 400 MHz
 
-#### Also includes experimental support for PS Vita, as well as support for playing on the web.
+#### Also includes experimental support for PS Vita and Android TV in Web, as well as support for playing on the web.
 
 ---
 ## Verified Devices
@@ -152,6 +152,7 @@ A few steps will appear, just follow them, and that's it! It's compiled!
 - **Redmi 9A (crdroid/MIUI)**: 60 FPS Stable
 - **Vita3K in Redmi 9A**: min ~45 FPS
 - **Web in Intel Core i3-2100**: 60/75 FPS Stable
+- **Web in Soneview 32SV5050 (Realtek RTD2841, Android 14)**: 60 FPS Stable
 ---
 > **NOTE!!** System requirements for platforms other than PC and Android haven't been verified, help me find out if they work properly!
 
