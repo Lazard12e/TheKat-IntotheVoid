@@ -142,7 +142,7 @@ Aparecerán unos cuantos pasos: simplemente síguelos y listo. ¡Ya está compil
 - **RAM**: 258MB de RAM
 - **GPU**: ARM Mali-400 MP2 @ 400 MHz
   
-**También incluye soporte experimental para PS Vita, así como soporte para jugar en la web.**
+**También incluye soporte experimental para PS Vita y Android TV, así como soporte para jugar en la web.**
 ---
 ## Dispositivos Verificados
 - **Intel Core Duo (HP dv6500) with MX Linux + Fluxbox**: 60 FPS Estables
@@ -151,6 +151,7 @@ Aparecerán unos cuantos pasos: simplemente síguelos y listo. ¡Ya está compil
 - **Redmi 9A (crDroid/MIUI)**: 60 FPS Estables
 - **Vita3K en Redmi 9A**: min ~45 FPS
 - **Web en Intel Core i3-2100**: 60/75 FPS Estables
+- **Web en Soneview 32SV5050 (Realtek RTD2841, Android 14)**: 60 FPS Estables
 >**¡¡AVISO!!** Los requisitos de los sistemas a parte de PC y Android no fueron verificados, ¡apoyame a saber si funcionan bien!
 
 ¡Gracias por jugar! :)
